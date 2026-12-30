@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1810202612,
+    "spacing": 24,
+    "separation": 10,
+    "exclusion_zone": {
+      "other_set": "pueblocriollo:pueblos",
+      "chunk_count": 8
+    }
+  },
+  "structures": [
+    {
+      "structure": "pueblocriollo:finca_cafetera",
+      "weight": 3
+    },
+    {
+      "structure": "pueblocriollo:trapiche",
+      "weight": 3
+    },
+    {
+      "structure": "pueblocriollo:capilla",
+      "weight": 2
+    },
+    {
+      "structure": "pueblocriollo:parador",
+      "weight": 3
+    },
+    {
+      "structure": "pueblocriollo:caserio",
+      "weight": 3
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "parent": "pueblocriollo:find_mill",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.pueblocriollo.find_all.title"
+    },
+    "description": {
+      "translate": "advancements.pueblocriollo.find_all.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "pueblo": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:pueblo"
+            }
+          }
+        }
+      }
+    },
+    "finca_cafetera": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:finca_cafetera"
+            }
+          }
+        }
+      }
+    },
+    "trapiche": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:trapiche"
+            }
+          }
+        }
+      }
+    },
+    "capilla": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:capilla"
+            }
+          }
+        }
+      }
+    },
+    "parador": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:parador"
+            }
+          }
+        }
+      }
+    },
+    "caserio": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:caserio"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pueblo"
+    ],
+    [
+      "finca_cafetera"
+    ],
+    [
+      "trapiche"
+    ],
+    [
+      "capilla"
+    ],
+    [
+      "parador"
+    ],
+    [
+      "caserio"
+    ]
+  ]
+}

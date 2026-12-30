@@ -37,6 +37,17 @@
       "weight": 2,
       "element": {
         "element_type": "minecraft:single_pool_element",
+        "location": "pueblocriollo:casas/casa_verde",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
         "location": "pueblocriollo:casas/balcon_azul",
         "processors": {
           "processors": []
@@ -60,6 +71,17 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "pueblocriollo:casas/balcon_amarillo",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "pueblocriollo:casas/balcon_verde",
         "processors": {
           "processors": []
         },

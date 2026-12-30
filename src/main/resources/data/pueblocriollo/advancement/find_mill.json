@@ -1,0 +1,36 @@
+{
+  "parent": "pueblocriollo:find_coffee_farm",
+  "display": {
+    "icon": {
+      "id": "minecraft:sugar_cane"
+    },
+    "title": {
+      "translate": "advancements.pueblocriollo.find_mill.title"
+    },
+    "description": {
+      "translate": "advancements.pueblocriollo.find_mill.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:trapiche"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c"
+    ]
+  ]
+}

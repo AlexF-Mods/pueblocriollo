@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "puebloyparamo:teja_barro"
+    },
+    "title": {
+      "translate": "advancements.pueblocriollo.root.title"
+    },
+    "description": {
+      "translate": "advancements.pueblocriollo.root.description"
+    },
+    "frame": "task",
+    "background": "puebloyparamo:block/adoquin_colonial",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "c"
+    ]
+  ]
+}

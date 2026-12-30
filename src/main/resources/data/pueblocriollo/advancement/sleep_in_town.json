@@ -1,0 +1,36 @@
+{
+  "parent": "pueblocriollo:find_town",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_bed"
+    },
+    "title": {
+      "translate": "advancements.pueblocriollo.sleep_in_town.title"
+    },
+    "description": {
+      "translate": "advancements.pueblocriollo.sleep_in_town.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:slept_in_bed",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:pueblo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c"
+    ]
+  ]
+}

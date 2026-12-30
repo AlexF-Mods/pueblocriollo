@@ -1,0 +1,36 @@
+{
+  "parent": "pueblocriollo:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:cocoa_beans"
+    },
+    "title": {
+      "translate": "advancements.pueblocriollo.find_coffee_farm.title"
+    },
+    "description": {
+      "translate": "advancements.pueblocriollo.find_coffee_farm.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:finca_cafetera"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c"
+    ]
+  ]
+}

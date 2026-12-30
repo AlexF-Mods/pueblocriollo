@@ -22,7 +22,13 @@ DATA_VERSION = 5023  # Minecraft 26.3
 
 SIDES = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 OPPOSITE = {"north": "south", "south": "north", "west": "east", "east": "west"}
-COLORS = {"azul": "blue", "rojo": "red", "amarillo": "yellow"}
+COLORS = {"azul": "blue", "rojo": "red", "amarillo": "yellow", "verde": "green"}
+# Zócalo, puerta y ventana que combinan con el balcón de cada color
+BASES = {"azul": "zocalo_colonial", "rojo": "zocalo_rojo", "amarillo": "zocalo_amarillo", "verde": "zocalo_verde"}
+DOORS = {"azul": "puerta_azul", "rojo": "puerta_roja", "amarillo": "puerta_tallada", "verde": "puerta_verde"}
+WINDOWS = {"azul": "ventana_azul", "rojo": "ventana_roja", "amarillo": "ventana_madera", "verde": "ventana_verde"}
+FLOWERS = {"azul": "maceta_novios", "rojo": "maceta_margaritas", "amarillo": "maceta_geranios", "verde": "maceta_geranios"}
+NEW_ROOF, OLD_ROOF, EARTH = P + "teja_barro", P + "teja_envejecida", P + "tapia_pisada"
 
 VILLAGERS = "minecraft:village/plains/villagers"
 WALL, BASE, STONE = P + "bahareque_encalado", P + "zocalo_colonial", P + "adoquin_colonial"
@@ -90,8 +96,8 @@ def write_nbt(path, root):
 # --- Plano de una pieza ----------------------------------------------------------------------------------------------
 
 class Piece:
-    def __init__(self, name, size):
-        self.name, self.size = name, size
+    def __init__(self, name, size, color="azul", wall=WALL, roof=NEW_ROOF):
+        self.name, self.size, self.color, self.wall, self.roof = name, size, color, wall, roof
         self.cells, self.entities = {}, []
 
     def set(self, x, y, z, block, nbt=None, **props):
@@ -130,9 +136,17 @@ class Piece:
         self.entities.append({"blockPos": [x, y, z], "pos": [Double(x + 0.5), Double(y), Double(z + 0.5)],
                               "nbt": {"id": entity}})
 
-    def door(self, x, z, facing="south"):
-        for y, half in ((1, "lower"), (2, "upper")):
-            self.set(x, y, z, P + "puerta_tallada", facing=facing, half=half, hinge="left", open=False, powered=False)
+    def door(self, x, z, y=1, facing="south"):
+        for y, half in ((y, "lower"), (y + 1, "upper")):
+            self.set(x, y, z, P + DOORS[self.color], facing=facing, half=half, hinge="left", open=False, powered=False)
+
+    def window(self, x, y, z, facing, open=True):
+        """Ventana con reja hacia afuera; facing es el lado de la calle."""
+        self.set(x, y, z, P + WINDOWS[self.color], facing=facing, open=open)
+
+    def tall(self, x, y, z, block, facing):
+        for dy, half in ((0, "lower"), (1, "upper")):
+            self.set(x, y + dy, z, block, facing=facing, half=half)
 
     def bed(self, x, y, foot_z, color):
         for z, part in ((foot_z, "foot"), (foot_z + 1, "head")):
@@ -154,20 +168,20 @@ class Piece:
             if wall_zs[0] <= z <= wall_zs[1]:
                 for x in range(w):
                     if x in (0, w - 1):
-                        self.fill((x, x), (eave_y, y - 1), (z, z), WALL)
+                        self.fill((x, x), (eave_y, y - 1), (z, z), self.wall)
                     elif z not in wall_zs:
                         self.fill((x, x), (eave_y, y - 1), (z, z), "minecraft:air")
             if depth % 2 and z == depth // 2:
-                self.fill((0, w - 1), (y, y), (z, z), P + "teja_barro")
+                self.fill((0, w - 1), (y, y), (z, z), self.roof)
             else:
-                self.fill((0, w - 1), (y, y), (z, z), P + "teja_barro_stairs",
+                self.fill((0, w - 1), (y, y), (z, z), self.roof + "_stairs",
                           facing="south" if z < depth / 2 else "north", half="bottom", shape="straight", waterlogged=False)
 
     def _connect(self):
         """Al generar no se recalculan las uniones: balcones y vidrios deben quedar conectados aquí."""
         def joins(block):
-            return block.endswith("glass_pane") or block.startswith(P + "balcon_")
-        solid = {WALL, BASE, STONE, POST, FLOOR, P + "bahareque", P + "teja_barro"}
+            return block.endswith(("glass_pane", "_fence", P + "cerca_guadua")) or block.startswith(P + "balcon_")
+        solid = {WALL, EARTH, STONE, POST, FLOOR, P + "bahareque", P + "guadua", NEW_ROOF, OLD_ROOF, *(P + base for base in BASES.values())}
         for (x, y, z), (block, props, _) in self.cells.items():
             if joins(block):
                 for side, (dx, dz) in SIDES.items():
@@ -191,13 +205,13 @@ class Piece:
 
 # --- Edificios -------------------------------------------------------------------------------------------------------
 
-def shell(name, w, depth, wall_h=3, color="azul", extra=0):
+def shell(name, w, depth, wall_h=3, color="azul", extra=0, wall=WALL, roof=NEW_ROOF):
     """Casa cerrada: paredes en z = 1..depth-2, techo con alero sobre z = 0 y z = depth-1, puerta al centro."""
-    p = Piece(name, (w, wall_h + 1 + (depth + 1) // 2 + extra, depth))
+    p = Piece(name, (w, wall_h + 1 + (depth + 1) // 2 + extra, depth), color, wall, roof)
     back, mid = depth - 2, w // 2
     p.fill((0, w - 1), (0, 0), (1, back), FLOOR)
-    p.walls((0, w - 1), (0, 1), (1, back), BASE)
-    p.walls((0, w - 1), (2, wall_h), (1, back), WALL)
+    p.walls((0, w - 1), (0, 1), (1, back), P + BASES[color] if wall == WALL else wall)
+    p.walls((0, w - 1), (2, wall_h), (1, back), wall)
     p.fill((1, w - 2), (1, wall_h), (2, back - 1), "minecraft:air")
     for x in (0, w - 1):
         for z in (1, back):
@@ -208,12 +222,13 @@ def shell(name, w, depth, wall_h=3, color="azul", extra=0):
     p.door(mid, 1)
     p.entrance(mid, 0, STEP + "[facing=south,half=bottom,shape=straight,waterlogged=false]")
     for x in (mid - 2, mid + 2):
-        p.set(x, 2, 1, P + "balcon_" + color)
+        p.window(x, 2, 1, "north")
+        p.set(x, 1, 0, P + FLOWERS[color], facing="north")
     return p
 
 
 def planter(p, x, z, y=0):
-    p.set(x, y, z, BASE)
+    p.set(x, y, z, P + BASES[p.color])
     p.set(x, y + 1, z, "minecraft:flowering_azalea_leaves", persistent=True, distance=7, waterlogged=False)
 
 
@@ -222,18 +237,19 @@ def beam_with_lamp(p, y, z):
     p.lamp(p.size[0] // 2, y - 1, z, hanging=True)
 
 
-def house(name, color, job=None):
+def house(name, color, job=None, wall=WALL, roof=NEW_ROOF):
     """Casa de una familia, con el puesto de trabajo de un oficio si se pide."""
-    p = shell(name, 7, 9, color=color)
-    for x in (0, 6):
+    p = shell(name, 7, 9, color=color, wall=wall, roof=roof)
+    for x, side in ((0, "west"), (6, "east")):
         planter(p, x, 0)
-        p.set(x, 2, 4, "minecraft:glass_pane")
-    p.set(3, 2, 7, "minecraft:glass_pane")
+        p.window(x, 2, 4, side)
+    p.window(3, 2, 7, "south")
     beam_with_lamp(p, 4, 4)
     p.bed(1, 1, 5, COLORS[color])
     p.spawn(3, 0, 4, VILLAGERS, FLOOR)
     p.set(1, 1, 2, "homestead:table")
     p.set(1, 1, 3, "homestead:chair", facing="north")
+    p.set(1, 2, 2, "homestead:lampara", facing="south", lit=True)
     if job:
         block, props = job
         p.set(5, 1, 6, block, **props)
@@ -243,27 +259,27 @@ def house(name, color, job=None):
         p.bed(5, 1, 5, COLORS[color])
         p.spawn(3, 0, 5, VILLAGERS, FLOOR)
         p.set(5, 1, 2, "homestead:drawer", facing="west")
+        p.set(5, 2, 2, "homestead:televisor", facing="west", lit=False)
     p.save()
 
 
-def balcony_house(color):
+def balcony_house(color, roof=NEW_ROOF):
     """Casa de dos pisos con balcón corrido sobre la calle. Las camas quedan abajo, donde llegan los aldeanos."""
-    p = shell("casas/balcon_" + color, 9, 10, wall_h=7, color=color)
+    p = shell("casas/balcon_" + color, 9, 10, wall_h=7, color=color, roof=roof)
     p.fill((0, 8), (4, 4), (0, 0), FLOOR)
     p.fill((1, 7), (4, 4), (2, 7), FLOOR)
     p.walls((0, 8), (4, 4), (1, 8), POST)
     p.fill((0, 8), (5, 5), (0, 0), P + "balcon_" + color)
     for x in (0, 8):
         p.fill((x, x), (6, 6), (0, 0), P + "balcon_" + color)
-        p.fill((x, x), (0, 0), (0, 0), BASE)
+        p.fill((x, x), (0, 0), (0, 0), P + BASES[color])
         p.fill((x, x), (1, 3), (0, 0), POST, axis="y")
         for z in (3, 6):
-            p.set(x, 2, z, "minecraft:glass_pane")
-            p.set(x, 6, z, "minecraft:glass_pane")
-    for y, half in ((5, "lower"), (6, "upper")):
-        p.set(4, y, 1, P + "puerta_tallada", facing="south", half=half, hinge="left", open=False, powered=False)
-    p.set(2, 6, 1, P + "balcon_" + color)
-    p.set(6, 6, 1, P + "balcon_" + color)
+            for y in (2, 6):
+                p.window(x, y, z, "west" if x == 0 else "east", open=z == 3)
+    p.door(4, 1, y=5)
+    p.window(2, 6, 1, "north")
+    p.window(6, 6, 1, "north")
     p.fill((1, 1), (1, 4), (7, 7), "minecraft:ladder", facing="north", waterlogged=False)
     p.bed(3, 1, 6, COLORS[color])
     p.bed(6, 1, 6, COLORS[color])
@@ -272,6 +288,10 @@ def balcony_house(color):
     p.lamp(4, 3, 4, hanging=True)
     p.set(7, 1, 2, "homestead:table")
     p.set(7, 1, 3, "homestead:chair", facing="north")
+    p.set(7, 2, 2, "homestead:lampara", facing="south", lit=True)
+    p.tall(7, 1, 5, "homestead:nevera", "west")
+    p.tall(7, 5, 5, "homestead:armario", "west")
+    p.set(2, 5, 3, "homestead:mecedora", facing="north")
     beam_with_lamp(p, 8, 4)
     p.chest(7, 5, 7, "west", "minecraft:chests/village/village_plains_house")
     p.set(4, 5, 7, "homestead:hamaca", facing="east", part="foot")
@@ -289,15 +309,16 @@ def shop():
     for x in (2, 3, 5, 6):
         p.set(x, 1, 6, "minecraft:barrel", {"id": "minecraft:barrel"}, facing="north", open=False)
         p.set(x, 2, 6, "minecraft:bookshelf")
-    p.set(7, 1, 6, "minecraft:hay_block", axis="y")
+    p.bed(7, 1, 5, COLORS["rojo"])  # Las casas quedan lejos: quien nace en la plaza necesita cama aquí mismo
     p.set(7, 1, 2, "homestead:silla_rimax_roja", facing="west")
     p.set(1, 1, 2, "homestead:silla_rimax_azul", facing="east")
     beam_with_lamp(p, 4, 4)
     p.spawn(4, 0, 2, VILLAGERS, FLOOR)
     p.entity(4, 1, 5, "comerciocriollo:tendero")
+    p.set(3, 2, 0, P + "letrero_tienda", facing="north")
     for x in (0, 8):
         planter(p, x, 0)
-        p.set(x, 2, 5, "minecraft:glass_pane")
+        p.window(x, 2, 5, "west" if x == 0 else "east")
     p.save()
 
 
@@ -312,15 +333,17 @@ def workshop():
     p.set(2, 1, 7, "minecraft:anvil", facing="north")
     p.set(6, 1, 7, "minecraft:blast_furnace", {"id": "minecraft:blast_furnace"}, facing="north", lit=False)
     # Llantas y repuestos
-    p.fill((7, 7), (1, 2), (7, 7), "minecraft:black_wool")
-    p.set(7, 1, 6, "minecraft:black_wool")
+    p.fill((7, 7), (1, 2), (6, 7), "minecraft:black_wool")
+    p.bed(1, 1, 4, COLORS["azul"])
+    p.bed(7, 1, 3, COLORS["azul"])
     p.set(1, 1, 3, "minecraft:barrel", {"id": "minecraft:barrel"}, facing="east", open=False)
     beam_with_lamp(p, 4, 4)
     p.spawn(6, 0, 4, VILLAGERS, STONE)
     p.entity(4, 1, 5, "comerciocriollo:mecanico")
+    p.set(1, 2, 0, P + "letrero_taller", facing="north")
     for x in (0, 8):
         planter(p, x, 0)
-        p.set(x, 2, 5, "minecraft:glass_pane")
+        p.window(x, 2, 5, "west" if x == 0 else "east")
     p.save()
 
 
@@ -345,6 +368,7 @@ def church():
     for x in (2, 6):
         p.set(x, 1, 11, BASE)
         p.lamp(x, 2, 11)
+    p.bed(1, 1, 10, COLORS["amarillo"])
     p.lamp(4, 5, 6, hanging=True)
     p.fill((1, 7), (6, 6), (6, 6), POST, axis="x")
     p.spawn(4, 0, 9, VILLAGERS, FLOOR)
@@ -376,6 +400,7 @@ def cafe():
     p.fill((1, 7), (4, 4), (4, 4), POST, axis="x")
     p.lamp(2, 3, 4, hanging=True)
     p.lamp(6, 3, 4, hanging=True)
+    p.set(1, 3, 0, P + "letrero_fonda", facing="east")
     p.spawn(4, 0, 3, VILLAGERS, STONE)
     p.entrance(4, 0, STEP + "[facing=south,half=bottom,shape=straight,waterlogged=false]")
     p.save()
@@ -535,11 +560,13 @@ def main():
     cafe()
     farm()
     colors = list(COLORS)
-    for color in colors:
+    for i, color in enumerate(colors):
         house("casas/casa_" + color, color)
-        balcony_house(color)
+        balcony_house(color, roof=(NEW_ROOF, OLD_ROOF)[i % 2])
     for i, (job, block) in enumerate(JOBS.items()):
-        house("casas/" + job, colors[i % 3], block)
+        # Una de cada tres es de tapia, con la teja vieja
+        rustic = i % 3 == 2
+        house("casas/" + job, colors[i % 4], block, *((EARTH, OLD_ROOF) if rustic else ()))
     street("salida", 16, lamp_z=8)
     street("recta", 17, lots=(8,), lamp_z=1)
     street("final", 3, end=False, lamp_z=2)
@@ -576,6 +603,8 @@ def main():
     dump(DATA / "tags/worldgen/biome/has_structure/pueblo.json", {"values": [
         "minecraft:plains", "minecraft:sunflower_plains", "minecraft:savanna", "minecraft:meadow"]})
     dump(ROOT / "data/minecraft/tags/worldgen/structure/village.json", {"values": [MOD + "pueblo"]})
+    import road_buildings  # Usa Piece y las listas de este archivo, así que se carga al final
+    road_buildings.build()
     icon(ROOT / "assets/pueblocriollo/icon.png")
 
 

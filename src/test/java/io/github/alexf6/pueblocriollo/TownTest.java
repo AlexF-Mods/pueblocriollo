@@ -80,7 +80,10 @@ class TownTest {
 
     @Test
     void everyHouseHasBedsForItsVillagersAndTheTownHasABell() throws IOException {
-        for (Path file : files(STRUCTURES.resolve("casas"), ".nbt")) {
+        List<Path> homes = new ArrayList<>(files(STRUCTURES.resolve("casas"), ".nbt"));
+        homes.add(STRUCTURES.resolve("camino/finca_cafetera.nbt"));
+        homes.add(STRUCTURES.resolve("camino/caserio.nbt"));
+        for (Path file : homes) {
             if (file.endsWith("finca.nbt")) {
                 continue;
             }
@@ -98,6 +101,27 @@ class TownTest {
         }
         assertTrue(read(STRUCTURES.resolve("plaza/plaza.nbt")).values().stream()
                 .anyMatch(cell -> cell.block().equals("minecraft:bell")));
+    }
+
+    /** Cada construcción de un grupo necesita su definición, su lista de piezas y sus biomas; si falta algo, el mundo no carga. */
+    @Test
+    void everyStructureInASetIsComplete() throws IOException {
+        Pattern structure = Pattern.compile("\"structure\": \"" + ID + ":([a-z_]+)\"");
+        Pattern start = Pattern.compile("\"start_pool\": \"" + ID + ":([a-z_/]+)\"");
+        Set<String> placed = new HashSet<>();
+        for (Path file : files(DATA.resolve("worldgen/structure_set"), ".json")) {
+            for (Matcher m = structure.matcher(Files.readString(file)); m.find(); ) {
+                placed.add(m.group(1));
+            }
+        }
+        assertEquals(Set.of("pueblo", "finca_cafetera", "trapiche", "capilla", "parador", "caserio"), placed);
+        for (String name : placed) {
+            String json = Files.readString(DATA.resolve("worldgen/structure/" + name + ".json"));
+            Matcher m = start.matcher(json);
+            assertTrue(m.find() && Files.exists(POOLS.resolve(m.group(1) + ".json")), name);
+            assertTrue(json.contains("#" + ID + ":has_structure/" + name), name);
+            assertTrue(Files.exists(DATA.resolve("tags/worldgen/biome/has_structure/" + name + ".json")), name);
+        }
     }
 
     @Test
@@ -130,6 +154,21 @@ class TownTest {
                 if (cell.nbt().getStringOr("name", "").equals(ID + ":calle")) {
                     assertEquals(ID + ":calles", cell.nbt().getStringOr("pool", ""), file.toString());
                 }
+            }
+        }
+    }
+
+    @Test
+    void everyAdvancementHasTextsInAllLanguages() throws IOException {
+        List<Path> advancements = files(DATA.resolve("advancement"), ".json");
+        List<Path> languages = files(Path.of("src/main/resources/assets/" + ID + "/lang"), ".json");
+        assertEquals(5, languages.size());
+        assertTrue(!advancements.isEmpty());
+        for (Path language : languages) {
+            String texts = Files.readString(language);
+            for (Path file : advancements) {
+                String key = "\"advancements." + ID + "." + file.getFileName().toString().replace(".json", "");
+                assertTrue(texts.contains(key + ".title\"") && texts.contains(key + ".description\""), language + " " + key);
             }
         }
     }
