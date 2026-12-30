@@ -1,0 +1,14 @@
+{
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "pueblocriollo:calles/salida",
+        "processors": "pueblocriollo:calle",
+        "projection": "terrain_matching"
+      }
+    }
+  ],
+  "fallback": "minecraft:empty"
+}

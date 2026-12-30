@@ -1,0 +1,23 @@
+{
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "pueblocriollo:calles/recta",
+        "processors": "pueblocriollo:calle",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "pueblocriollo:calles/cruce",
+        "processors": "pueblocriollo:calle",
+        "projection": "terrain_matching"
+      }
+    }
+  ],
+  "fallback": "pueblocriollo:finales"
+}

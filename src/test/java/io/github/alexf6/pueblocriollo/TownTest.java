@@ -1,0 +1,140 @@
+package io.github.alexf6.pueblocriollo;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import org.junit.jupiter.api.Test;
+
+/** Comprueba que las piezas del pueblo encajan y que un aldeano puede vivir y trabajar en él. */
+class TownTest {
+
+    private static final String ID = "pueblocriollo";
+    private static final Path DATA = Path.of("src/main/resources/data/" + ID);
+    private static final Path POOLS = DATA.resolve("worldgen/template_pool");
+    private static final Path STRUCTURES = DATA.resolve("structure");
+
+    /** Un bloque por cada uno de los 13 oficios de aldeano. */
+    private static final Set<String> JOB_SITES = Set.of(
+            "blast_furnace", "smoker", "cartography_table", "brewing_stand", "composter", "barrel", "fletching_table",
+            "cauldron", "lectern", "stonecutter", "loom", "smithing_table", "grindstone");
+
+    private record Cell(String block, CompoundTag nbt, CompoundTag properties) {
+    }
+
+    @Test
+    void everyPoolPointsToAnExistingPieceAndPool() throws IOException {
+        Pattern location = Pattern.compile("\"location\": \"" + ID + ":([a-z_/]+)\"");
+        Pattern fallback = Pattern.compile("\"fallback\": \"" + ID + ":([a-z_/]+)\"");
+        Set<String> used = new HashSet<>();
+        for (Path file : files(POOLS, ".json")) {
+            String json = Files.readString(file);
+            for (Matcher m = location.matcher(json); m.find(); ) {
+                assertTrue(Files.exists(STRUCTURES.resolve(m.group(1) + ".nbt")), file + " -> " + m.group(1));
+                used.add(m.group(1));
+            }
+            for (Matcher m = fallback.matcher(json); m.find(); ) {
+                assertTrue(Files.exists(POOLS.resolve(m.group(1) + ".json")), file + " -> " + m.group(1));
+            }
+        }
+        assertEquals(files(STRUCTURES, ".nbt").size(), used.size(), "hay piezas que ninguna lista usa");
+    }
+
+    @Test
+    void everyConnectorAsksForAnExistingPool() throws IOException {
+        for (Path file : files(STRUCTURES, ".nbt")) {
+            for (Cell cell : read(file).values()) {
+                if (cell.block().equals("minecraft:jigsaw")) {
+                    String pool = cell.nbt().getStringOr("pool", "");
+                    assertTrue(pool.startsWith("minecraft:")
+                            || Files.exists(POOLS.resolve(pool.substring(ID.length() + 1) + ".json")), file + " -> " + pool);
+                }
+            }
+        }
+    }
+
+    @Test
+    void everyVillagerProfessionHasAWorkplace() throws IOException {
+        Set<String> found = new HashSet<>();
+        for (Path file : files(STRUCTURES, ".nbt")) {
+            read(file).values().forEach(cell -> found.add(cell.block().replace("minecraft:", "")));
+        }
+        found.retainAll(JOB_SITES);
+        assertEquals(JOB_SITES, found);
+    }
+
+    @Test
+    void everyHouseHasBedsForItsVillagersAndTheTownHasABell() throws IOException {
+        for (Path file : files(STRUCTURES.resolve("casas"), ".nbt")) {
+            if (file.endsWith("finca.nbt")) {
+                continue;
+            }
+            long beds = 0;
+            long villagers = 0;
+            for (Cell cell : read(file).values()) {
+                if (cell.block().endsWith("_bed") && cell.properties().getStringOr("part", "").equals("head")) {
+                    beds++;
+                }
+                if (cell.block().equals("minecraft:jigsaw") && cell.nbt().getStringOr("pool", "").endsWith("/villagers")) {
+                    villagers++;
+                }
+            }
+            assertTrue(villagers > 0 && beds >= villagers, file + ": " + beds + " camas, " + villagers + " aldeanos");
+        }
+        assertTrue(read(STRUCTURES.resolve("plaza/plaza.nbt")).values().stream()
+                .anyMatch(cell -> cell.block().equals("minecraft:bell")));
+    }
+
+    @Test
+    void everySpawnPointHasRoomToStand() throws IOException {
+        List<String> blocked = new ArrayList<>();
+        for (Path file : files(STRUCTURES, ".nbt")) {
+            Map<List<Integer>, Cell> cells = read(file);
+            cells.forEach((pos, cell) -> {
+                if (cell.block().equals("minecraft:jigsaw") && cell.properties().getStringOr("orientation", "").equals("up_north")) {
+                    for (int dy = 1; dy <= 2; dy++) {
+                        Cell above = cells.get(List.of(pos.get(0), pos.get(1) + dy, pos.get(2)));
+                        if (above != null && !above.block().equals("minecraft:air")) {
+                            blocked.add(file + " " + pos + " " + above.block());
+                        }
+                    }
+                }
+            });
+        }
+        assertEquals(List.of(), blocked);
+    }
+
+    private static Map<List<Integer>, Cell> read(Path file) throws IOException {
+        CompoundTag root = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+        ListTag palette = root.getListOrEmpty("palette");
+        Map<List<Integer>, Cell> cells = new HashMap<>();
+        for (CompoundTag block : root.getListOrEmpty("blocks").compoundStream().toList()) {
+            CompoundTag state = palette.getCompoundOrEmpty(block.getIntOr("state", -1));
+            ListTag pos = block.getListOrEmpty("pos");
+            cells.put(List.of(pos.getIntOr(0, 0), pos.getIntOr(1, 0), pos.getIntOr(2, 0)), new Cell(
+                    state.getStringOr("id", ""), block.getCompoundOrEmpty("nbt"), state.getCompoundOrEmpty("properties")));
+        }
+        return cells;
+    }
+
+    private static List<Path> files(Path folder, String extension) throws IOException {
+        try (Stream<Path> found = Files.walk(folder)) {
+            return found.filter(f -> f.toString().endsWith(extension)).toList();
+        }
+    }
+}
