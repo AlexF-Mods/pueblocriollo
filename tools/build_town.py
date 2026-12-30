@@ -323,9 +323,10 @@ def shop():
 
 
 def workshop():
-    """Taller de portón abierto: el mecánico vende vehículos; la mesa de herrería y el alto horno dan trabajo."""
+    """Taller con cortina metálica, abierta de fábrica: el mecánico vende vehículos; la mesa de herrería y el alto horno dan trabajo."""
     p = shell("plaza/taller", 9, 10, color="azul")
-    p.fill((3, 5), (1, 3), (1, 1), "minecraft:air")
+    for y in (1, 2, 3):
+        p.fill((3, 5), (y, y), (1, 1), P + "cortina_metalica_azul", facing="north", open=True, powered=False, top=y == 3)
     p.fill((2, 6), (0, 0), (1, 8), STONE)
     for x in (3, 5):
         p.set(x, 0, 0, STEP, facing="south", half="bottom", shape="straight", waterlogged=False)
@@ -638,6 +639,8 @@ def main():
     dump(DATA / "tags/worldgen/biome/has_structure/pueblo.json", {"values": [
         "minecraft:plains", "minecraft:sunflower_plains", "minecraft:savanna", "minecraft:meadow"]})
     dump(ROOT / "data/minecraft/tags/worldgen/structure/village.json", {"values": [MOD + "pueblo"]})
+    dump(ROOT / "data/pueblocriollo/tags/worldgen/structure/no_lakes.json",
+         {"values": [MOD + name for name in ("pueblo", "finca_cafetera", "trapiche", "capilla", "parador", "caserio")]})
     import road_buildings  # Usa Piece y las listas de este archivo, así que se carga al final
     road_buildings.build()
     icon(ROOT / "assets/pueblocriollo/icon.png")

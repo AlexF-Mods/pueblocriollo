@@ -15,12 +15,15 @@
 	"license": "CC0-1.0",
 	"icon": "assets/pueblocriollo/icon.png",
 	"environment": "*",
+	"mixins": [
+		"pueblocriollo.mixins.json"
+	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": ">=0.165.2+26.3",
-		"puebloyparamo": ">=2.1.0"
+		"puebloyparamo": ">=2.2.0"
 	},
 	"suggests": {
 		"comerciocriollo": "*",

@@ -30,7 +30,7 @@ El tendero, el vendedor ambulante, el mecánico, la panadera, la artesana y el p
 
 | Mod | Hace falta | Qué pone |
 |---|---|---|
-| `puebloyparamo` 2.1.0+ | Sí | Paredes, tejas, ventanas, balcones, puertas, macetas y faroles |
+| `puebloyparamo` 2.2.0+ | Sí | Paredes, tejas, ventanas, balcones, puertas, macetas y faroles |
 | `comerciocriollo` | No | Tendero, vendedor ambulante, mecánico, panadera, artesana, pescador y tablero de encargos |
 | `gastronomia` 1.1.0+ | No | Olla de barro y café de las fincas |
 | `homestead` | No | Sillas Rimax, mesas, cómodas, hamacas, mecedoras, lámparas, televisores, neveras y armarios |

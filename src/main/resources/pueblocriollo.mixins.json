@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "io.github.alexf6.pueblocriollo.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"LakeFeatureMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
