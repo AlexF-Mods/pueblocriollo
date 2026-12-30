@@ -4,7 +4,7 @@ Fabric, Minecraft 26.3, Java 25. Pueblos coloniales colombianos que se generan e
 
 ## Qué trae
 
-- **Plaza** con fuente, campana, árboles y tarima del picó, y a su alrededor **iglesia**, **tienda** y **fonda**.
+- **Plaza** con fuente, campana, árboles y tarima del picó, y a su alrededor **iglesia**, **tienda**, **fonda** y **taller**.
 - **Calles** empedradas que siguen el terreno, con casas de zócalo azul, casas de balcón y fincas cafeteras.
 - Aparece en llanuras, llanuras de girasoles, sabanas y praderas, lejos de las aldeas vanilla. Solo en **chunks nuevos**.
 
@@ -12,14 +12,14 @@ Fabric, Minecraft 26.3, Java 25. Pueblos coloniales colombianos que se generan e
 
 El pueblo es una aldea normal: camas, campana y puestos de trabajo. Los aldeanos son los de vanilla, con sus oficios, esmeraldas, reposición, crianza y gólem. El mod no cambia sus intercambios ni las aldeas vanilla. Hay edificio para los 13 oficios, aunque cada pueblo sale con una mezcla distinta.
 
-El tendero y el vendedor ambulante de `comerciocriollo` viven ahí **además** de los aldeanos y comercian en pesos.
+El tendero, el vendedor ambulante y el mecánico de `comerciocriollo` viven ahí **además** de los aldeanos y comercian en pesos.
 
 ## Mods
 
 | Mod | Hace falta | Qué pone |
 |---|---|---|
 | `puebloyparamo` 2.0.0+ | Sí | Paredes, tejas, balcones, puertas y faroles |
-| `comerciocriollo` | No | Tendero y vendedor ambulante |
+| `comerciocriollo` | No | Tendero, vendedor ambulante y mecánico |
 | `gastronomia` 1.1.0+ | No | Olla de barro y café de las fincas |
 | `homestead` | No | Sillas Rimax, mesas, cómodas y hamacas |
 | `musicacriolla` | No | Picó de la plaza |

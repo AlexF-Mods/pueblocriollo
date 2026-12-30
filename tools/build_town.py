@@ -301,6 +301,29 @@ def shop():
     p.save()
 
 
+def workshop():
+    """Taller de portón abierto: el mecánico vende vehículos; la mesa de herrería y el alto horno dan trabajo."""
+    p = shell("plaza/taller", 9, 10, color="azul")
+    p.fill((3, 5), (1, 3), (1, 1), "minecraft:air")
+    p.fill((2, 6), (0, 0), (1, 8), STONE)
+    for x in (3, 5):
+        p.set(x, 0, 0, STEP, facing="south", half="bottom", shape="straight", waterlogged=False)
+    p.set(1, 1, 7, "minecraft:smithing_table")
+    p.set(2, 1, 7, "minecraft:anvil", facing="north")
+    p.set(6, 1, 7, "minecraft:blast_furnace", {"id": "minecraft:blast_furnace"}, facing="north", lit=False)
+    # Llantas y repuestos
+    p.fill((7, 7), (1, 2), (7, 7), "minecraft:black_wool")
+    p.set(7, 1, 6, "minecraft:black_wool")
+    p.set(1, 1, 3, "minecraft:barrel", {"id": "minecraft:barrel"}, facing="east", open=False)
+    beam_with_lamp(p, 4, 4)
+    p.spawn(6, 0, 4, VILLAGERS, STONE)
+    p.entity(4, 1, 5, "comerciocriollo:mecanico")
+    for x in (0, 8):
+        planter(p, x, 0)
+        p.set(x, 2, 5, "minecraft:glass_pane")
+    p.save()
+
+
 def church():
     """Iglesia con espadaña; el soporte para pociones da trabajo al clérigo."""
     p = shell("plaza/iglesia", 9, 14, wall_h=5, color="amarillo", extra=1)
@@ -423,7 +446,7 @@ def plaza():
     p.spawn(9, 0, 5, "minecraft:village/common/cats", STONE)
     p.entity(20, 1, 12, "comerciocriollo:vendedor_ambulante")
     # Cuatro calles y dos lotes por lado
-    lots = {("north", 5): "iglesia", ("south", 5): "tienda", ("east", 5): "fonda"}
+    lots = {("north", 5): "iglesia", ("south", 5): "tienda", ("east", 5): "fonda", ("west", 5): "taller"}
     for side in SIDES:
         for at in (5, c, 19):
             x, z = {"north": (at, 0), "south": (at, n - 1), "west": (0, at), "east": (n - 1, at)}[side]
@@ -440,7 +463,8 @@ def street(name, length, lots=(), end=True, lamp_z=None):
     p = Piece("calles/" + name, (5, 5, length))
     p.fill((1, 3), (0, 0), (0, length - 1), STONE)
     p.fill((1, 3), (1, 3), (0, length - 1), "minecraft:air")
-    p.jigsaw(2, 1, 0, "north", MOD + "calle", MOD + "calle", "minecraft:empty")
+    # Una pieza puede unirse por cualquiera de sus dos puntas, así que ambas deben poder seguir la calle
+    p.jigsaw(2, 1, 0, "north", MOD + "calle", MOD + "calle", MOD + "calles" if end else "minecraft:empty")
     if end:
         p.jigsaw(2, 1, length - 1, "south", MOD + "calle", MOD + "calle", MOD + "calles")
     for z in lots:
@@ -458,8 +482,7 @@ def crossroad():
     p = Piece("calles/cruce", (5, 4, 5))
     p.fill((0, 4), (0, 0), (0, 4), STONE)
     p.fill((0, 4), (1, 3), (0, 4), "minecraft:air")
-    p.jigsaw(2, 1, 0, "north", MOD + "calle", MOD + "calle", "minecraft:empty")
-    for x, z, side in ((2, 4, "south"), (0, 2, "west"), (4, 2, "east")):
+    for x, z, side in ((2, 0, "north"), (2, 4, "south"), (0, 2, "west"), (4, 2, "east")):
         p.jigsaw(x, 1, z, side, MOD + "calle", MOD + "calle", MOD + "calles")
     p.save()
 
@@ -504,6 +527,7 @@ def main():
 
     plaza()
     shop()
+    workshop()
     church()
     cafe()
     farm()
@@ -519,7 +543,7 @@ def main():
     crossroad()
 
     pool("plaza", [("plaza/plaza", 1)])
-    for name in ("iglesia", "tienda", "fonda"):
+    for name in ("iglesia", "tienda", "fonda", "taller"):
         pool(name, [("plaza/" + name, 1)])
     pool("casas", [(f"casas/casa_{c}", 2) for c in colors] + [(f"casas/balcon_{c}", 2) for c in colors]
          + [("casas/" + job, 2) for job in JOBS] + [("casas/finca", 3)])
@@ -539,7 +563,7 @@ def main():
     ]}]})
     dump(DATA / "worldgen/structure/pueblo.json", {
         "type": "minecraft:jigsaw", "biomes": "#" + MOD + "has_structure/pueblo", "step": "surface_structures",
-        "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": MOD + "plaza", "size": 7,
+        "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": MOD + "plaza", "size": 5,
         "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG",
         "max_distance_from_center": 100, "use_expansion_hack": False})
     dump(DATA / "worldgen/structure_set/pueblos.json", {

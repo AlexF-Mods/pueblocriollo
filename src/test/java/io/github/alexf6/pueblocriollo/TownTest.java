@@ -119,6 +119,21 @@ class TownTest {
         assertEquals(List.of(), blocked);
     }
 
+    /** Una pieza se une por cualquiera de sus puntas: si una no continuara, la calle se cortaría al azar. */
+    @Test
+    void streetsContinueFromEveryEnd() throws IOException {
+        for (Path file : files(STRUCTURES.resolve("calles"), ".nbt")) {
+            if (file.endsWith("final.nbt")) {
+                continue;
+            }
+            for (Cell cell : read(file).values()) {
+                if (cell.nbt().getStringOr("name", "").equals(ID + ":calle")) {
+                    assertEquals(ID + ":calles", cell.nbt().getStringOr("pool", ""), file.toString());
+                }
+            }
+        }
+    }
+
     private static Map<List<Integer>, Cell> read(Path file) throws IOException {
         CompoundTag root = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
         ListTag palette = root.getListOrEmpty("palette");
