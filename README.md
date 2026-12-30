@@ -19,7 +19,7 @@ El tendero, el vendedor ambulante y el mecánico de `comerciocriollo` viven ahí
 | Mod | Hace falta | Qué pone |
 |---|---|---|
 | `puebloyparamo` 2.0.0+ | Sí | Paredes, tejas, balcones, puertas y faroles |
-| `comerciocriollo` | No | Tendero, vendedor ambulante y mecánico |
+| `comerciocriollo` | No | Tendero, vendedor ambulante, mecánico y tablero de encargos |
 | `gastronomia` 1.1.0+ | No | Olla de barro y café de las fincas |
 | `homestead` | No | Sillas Rimax, mesas, cómodas y hamacas |
 | `musicacriolla` | No | Picó de la plaza |

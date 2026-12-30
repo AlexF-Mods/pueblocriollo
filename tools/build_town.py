@@ -420,6 +420,9 @@ def plaza():
     # Campana: punto de reunión de los aldeanos
     p.set(c, 1, 5, BASE)
     p.set(c, 2, 5, "minecraft:bell", {"id": "minecraft:bell"}, attachment="floor", facing="north", powered=False)
+    # Tablero de encargos, a la altura de los ojos y mirando a la plaza
+    p.set(9, 1, 3, BASE)
+    p.set(9, 2, 3, "comerciocriollo:tablero_encargos", {"id": "comerciocriollo:tablero_encargos"}, facing="south")
     # Jardineras con árbol en las cuatro esquinas interiores
     for x in (5, n - 6):
         for z in (5, n - 6):
