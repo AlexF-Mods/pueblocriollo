@@ -325,6 +325,7 @@ def stilt_hamlet():
         edge = max(0, BANK - (y - low))
         whole.fill((edge, side - 1 - edge), (y, y), (edge, side - 1 - edge), AIR)
     attach(whole, p, BANK, 0, BANK, 0)
+    whole.entity(BANK + 11, DECK + 1, BANK + 11, "comerciocriollo:pescador")
     whole.save()
 
 

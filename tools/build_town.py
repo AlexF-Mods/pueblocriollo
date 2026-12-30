@@ -430,6 +430,34 @@ def farm():
     p.save()
 
 
+def stall(p, x0, z0, facing, colors, sign, goods, backs, seller):
+    """Puesto de mercado de 4 x 3 con toldo a rayas. Los lados quedan abiertos para que quien vende pueda salir.
+
+    facing es el lado del mostrador; goods, lo que va sobre las dos casillas del mostrador; backs, lo que va detrás.
+    """
+    def at(along, back):  # along: 0 a 3 a lo ancho; back: 0 en el mostrador, 2 en el fondo
+        return (x0 + along, z0 + 2 - back) if facing == "south" else (x0 + back, z0 + along)
+
+    for along in range(4):
+        for back in range(3):
+            x, z = at(along, back)
+            p.set(x, 4, z, "minecraft:" + colors[along % 2] + "_wool")
+    for along in (0, 3):
+        for back in (0, 2):
+            x, z = at(along, back)
+            p.fill((x, x), (1, 3), (z, z), "minecraft:dark_oak_fence")
+    for along in (1, 2):
+        x, z = at(along, 0)
+        p.set(x, 1, z, "minecraft:stripped_oak_log", axis="y")
+        p.set(x, 2, z, goods[along - 1][0], **goods[along - 1][1])
+        x, z = at(along, 2)
+        p.set(x, 1, z, backs[along - 1][0], **backs[along - 1][1])
+    x, z = at(1, 0)
+    p.set(x, 3, z, P + sign, facing=facing)
+    x, z = at(1, 1)
+    p.entity(x, 1, z, seller)
+
+
 def plaza():
     n, c = 25, 12
     p = Piece("plaza/plaza", (n, 9, n))
@@ -473,6 +501,13 @@ def plaza():
     p.spawn(16, 0, 16, "minecraft:village/common/iron_golem", STONE)
     p.spawn(9, 0, 5, "minecraft:village/common/cats", STONE)
     p.entity(20, 1, 12, "comerciocriollo:vendedor_ambulante")
+    # Puestos de mercado: panadería junto al tablero y artesanías al oriente
+    stall(p, 14, 2, "south", ("red", "white"), "letrero_panaderia",
+          (("minecraft:cake", {"bites": 0}), (P + "maceta_geranios", {})),
+          (("minecraft:hay_block", {"axis": "y"}), ("minecraft:pumpkin", {})), "comerciocriollo:panadera")
+    stall(p, 20, 14, "west", ("magenta", "yellow"), "letrero_sombreros",
+          ((P + "maceta_novios", {}), ("minecraft:orange_carpet", {})),
+          (("minecraft:magenta_wool", {}), ("minecraft:cyan_wool", {})), "comerciocriollo:artesana")
     # Cuatro calles y dos lotes por lado
     lots = {("north", 5): "iglesia", ("south", 5): "tienda", ("east", 5): "fonda", ("west", 5): "taller"}
     for side in SIDES:

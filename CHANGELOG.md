@@ -9,6 +9,7 @@
 - Construcciones sueltas en el camino: finca cafetera, trapiche, capilla, parador y, en pantanos y manglares, un caserío sobre pilotes.
 - Diez logros que guían por los pueblos y las construcciones del camino, con textos en cinco idiomas.
 - Tablero de encargos en la plaza si está `comerciocriollo`.
+- Dos puestos de mercado en la plaza, panadería y artesanías, y un pescador en el caserío, si está `comerciocriollo`.
 
 ### Corregido
 - Los aldeanos de la plaza pasaban la noche afuera porque las camas de las casas les quedaban muy lejos. La tienda, el taller y la iglesia tienen ahora las suyas.

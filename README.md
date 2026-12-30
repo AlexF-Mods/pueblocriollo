@@ -24,14 +24,14 @@ Todo sale solo en **chunks nuevos**. Una pestaña de logros guía por cada lugar
 
 El pueblo es una aldea normal: camas, campana y puestos de trabajo. Los aldeanos son los de vanilla, con sus oficios, esmeraldas, reposición, crianza y gólem. El mod no cambia sus intercambios ni las aldeas vanilla. Hay edificio para los 13 oficios, aunque cada pueblo sale con una mezcla distinta.
 
-El tendero, el vendedor ambulante y el mecánico de `comerciocriollo` viven ahí **además** de los aldeanos y comercian en pesos.
+El tendero, el vendedor ambulante, el mecánico, la panadera, la artesana y el pescador (este en el caserío) de `comerciocriollo` viven ahí **además** de los aldeanos y comercian en pesos.
 
 ## Mods
 
 | Mod | Hace falta | Qué pone |
 |---|---|---|
 | `puebloyparamo` 2.1.0+ | Sí | Paredes, tejas, ventanas, balcones, puertas, macetas y faroles |
-| `comerciocriollo` | No | Tendero, vendedor ambulante, mecánico y tablero de encargos |
+| `comerciocriollo` | No | Tendero, vendedor ambulante, mecánico, panadera, artesana, pescador y tablero de encargos |
 | `gastronomia` 1.1.0+ | No | Olla de barro y café de las fincas |
 | `homestead` | No | Sillas Rimax, mesas, cómodas, hamacas, mecedoras, lámparas, televisores, neveras y armarios |
 | `musicacriolla` | No | Picó de la plaza |
