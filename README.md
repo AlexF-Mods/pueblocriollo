@@ -1,14 +1,25 @@
 # Pueblo Criollo (`pueblocriollo`)
 
-Fabric, Minecraft 26.3, Java 25. Pueblos coloniales colombianos que se generan en el mundo. En multijugador basta con que los demás mods del pack estén en cliente y servidor; este solo aporta datos.
+Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales y cafeteros, que se generan en el mundo. En multijugador instálalo en el servidor y en cada cliente.
 
 ## Qué trae
+
+### Pueblo colonial
 
 - **Plaza** con fuente, campana, árboles y tarima del picó, y a su alrededor **iglesia**, **tienda**, **fonda** y **taller**.
 - **Calles** empedradas que siguen el terreno, con casas de cuatro colores, casas de tapia con teja vieja, casas de balcón y fincas cafeteras. Las ventanas tienen reja y macetas con flores.
 - Aparece en llanuras, llanuras de girasoles, sabanas y praderas, lejos de las aldeas vanilla.
 
-Y en el camino, lejos de los pueblos:
+### Pueblo cafetero
+
+- **Plaza** con jardines de colores, palmas de cera y un quiosco de guadua donde venden café. Alrededor, **iglesia** con torre, **café** de dos pisos, **cooperativa** con patio de secado y un **mirador** de guadua al que se puede subir.
+- Casas de corredor, casas de balcón de dos colores y cafetales.
+- **Calles** anchas para los vehículos: suben en rampas de un bloque, cruzan los barrancos con puentes de tablas y no les crecen árboles encima.
+- Aparece en bosques, bosques de flores, de abedul y de cerezos, y en selva dispersa. Descarta los sitios muy inclinados, así que es menos común que el colonial.
+
+### En el camino
+
+Lejos de los pueblos:
 
 | Construcción | Qué tiene | Dónde |
 |---|---|---|
@@ -22,7 +33,7 @@ Todo sale solo en **chunks nuevos**. Una pestaña de logros guía por cada lugar
 
 ## Los aldeanos siguen igual
 
-El pueblo es una aldea normal: camas, campana y puestos de trabajo. Los aldeanos son los de vanilla, con sus oficios, esmeraldas, reposición, crianza y gólem. El mod no cambia sus intercambios ni las aldeas vanilla. Hay edificio para los 13 oficios, aunque cada pueblo sale con una mezcla distinta.
+Cada pueblo es una aldea normal: camas, campana y puestos de trabajo. Los aldeanos son los de vanilla, con sus oficios, esmeraldas, reposición, crianza y gólem. El mod no cambia sus intercambios ni las aldeas vanilla. Hay edificio para los 13 oficios, aunque cada pueblo sale con una mezcla distinta.
 
 El tendero, el vendedor ambulante, el mecánico, la panadera, la artesana y el pescador (este en el caserío) de `comerciocriollo` viven ahí **además** de los aldeanos y comercian en pesos.
 
@@ -42,6 +53,7 @@ Lo de un mod que falte queda vacío. Al generar un pueblo sin `comerciocriollo` 
 
 ```
 /locate structure pueblocriollo:pueblo
+/locate structure pueblocriollo:pueblo_cafetero
 /locate structure pueblocriollo:finca_cafetera
 /locate structure pueblocriollo:trapiche
 /locate structure pueblocriollo:capilla
@@ -57,12 +69,14 @@ No tiene archivo de configuración: todo se cambia con un datapack.
 |---|---|
 | `data/pueblocriollo/worldgen/structure_set/pueblos.json` | Frecuencia: `spacing` 32 y `separation` 12, en chunks |
 | `data/pueblocriollo/worldgen/structure_set/camino.json` | Lo mismo para las construcciones del camino: `spacing` 24 y `separation` 10, y el peso de cada una |
+| `data/pueblocriollo/worldgen/structure/pueblo_cafetero.json` | Qué tan parejo debe ser el terreno, en bloques: `max_step` 7 cada 12 bloques, `max_rise` 16 desde la plaza y `max_street_step` 2 cada 4 bloques de calle. Con valores más altos sale más seguido, pero en laderas |
+| `data/pueblocriollo/tags/block/calles.json` | Bloques que cuentan como calle para las rampas y los puentes del pueblo cafetero |
 | `data/pueblocriollo/tags/worldgen/biome/has_structure/` | Biomas de cada una |
-| `data/pueblocriollo/worldgen/template_pool/casas.json` | Qué casas salen y con qué peso |
+| `data/pueblocriollo/worldgen/template_pool/casas.json` | Qué casas salen en el pueblo colonial y con qué peso. Las de la plaza están en `casas_plaza.json` y las del cafetero en `cafetero/` |
 
 ## Desarrollo
 
-Los edificios del pueblo se escriben en `tools/build_town.py` y los del camino en `tools/road_buildings.py`. El primero genera todos los `.nbt` y el worldgen. No edites esos archivos a mano.
+Los edificios del pueblo colonial se escriben en `tools/build_town.py`, los del cafetero en `tools/coffee_town.py` y los del camino en `tools/road_buildings.py`. El primero genera todos los `.nbt` y el worldgen. No edites esos archivos a mano.
 
 ```bash
 python3 tools/build_town.py
