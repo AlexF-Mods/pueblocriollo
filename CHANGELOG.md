@@ -14,6 +14,7 @@
 - Ranchería wayuu en los desiertos: dos ranchos, enramada con vendedor ambulante y corral de chivos.
 - Finca papera en taiga y llanuras nevadas: dos casas de adobe, papal y aprisco.
 - Dieciséis logros que guían por los pueblos y las construcciones del camino, con textos en cinco idiomas.
+- Español de España: el logro de la finca papera dice «Con patata y todo».
 - Tablero de encargos en la plaza si está `comerciocriollo`.
 - Mesa de rana en el piso alto del café y en el parador, si está `juegoscriollos`.
 - El taller tiene una cortina metálica que se cierra y se abre con un clic.
