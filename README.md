@@ -1,6 +1,6 @@
 # Pueblo Criollo (`pueblocriollo`)
 
-Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales y cafeteros, que se generan en el mundo. En multijugador instálalo en el servidor y en cada cliente.
+Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales, cafeteros y costeros, que se generan en el mundo. En multijugador instálalo en el servidor y en cada cliente.
 
 ## Qué trae
 
@@ -16,6 +16,13 @@ Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales y cafeteros, qu
 - Casas de corredor, casas de balcón de dos colores y cafetales.
 - **Calles** anchas para los vehículos: suben en rampas de un bloque, cruzan los barrancos con puentes de tablas y no les crecen árboles encima.
 - Aparece en bosques, bosques de flores, de abedul y de cerezos, y en selva dispersa. Descarta los sitios muy inclinados, así que es menos común que el colonial.
+
+### Pueblo costero
+
+- **Plaza** con olas de arenisca, palmas de coco, sombrillas, quiosco de paja y picó con bafles. Alrededor, **faro** al que se puede subir, **mercado** de pescado, **restaurante** de playa, iglesia, tienda y taller.
+- **Muelle** largo que entra al mar, con quiosco y dos botes en la punta. Cabe un vehículo.
+- Casas de tabla pintada sobre pilotes, casas de balcón blanco y un **astillero** con una lancha a medio hacer.
+- Aparece en playas, siempre con el muelle hacia el mar. Necesita agua honda al frente y tierra detrás, así que es poco común.
 
 ### En el camino
 
@@ -54,6 +61,7 @@ Lo de un mod que falte queda vacío. Al generar un pueblo sin `comerciocriollo` 
 ```
 /locate structure pueblocriollo:pueblo
 /locate structure pueblocriollo:pueblo_cafetero
+/locate structure pueblocriollo:pueblo_costero
 /locate structure pueblocriollo:finca_cafetera
 /locate structure pueblocriollo:trapiche
 /locate structure pueblocriollo:capilla
@@ -70,13 +78,14 @@ No tiene archivo de configuración: todo se cambia con un datapack.
 | `data/pueblocriollo/worldgen/structure_set/pueblos.json` | Frecuencia: `spacing` 32 y `separation` 12, en chunks |
 | `data/pueblocriollo/worldgen/structure_set/camino.json` | Lo mismo para las construcciones del camino: `spacing` 24 y `separation` 10, y el peso de cada una |
 | `data/pueblocriollo/worldgen/structure/pueblo_cafetero.json` | Qué tan parejo debe ser el terreno, en bloques: `max_step` 7 cada 12 bloques, `max_rise` 16 desde la plaza y `max_street_step` 2 cada 4 bloques de calle. Con valores más altos sale más seguido, pero en laderas |
-| `data/pueblocriollo/tags/block/calles.json` | Bloques que cuentan como calle para las rampas y los puentes del pueblo cafetero |
+| `data/pueblocriollo/worldgen/structure/pueblo_costero.json` | `max_step` 6: desnivel máximo detrás de la plaza, en bloques, cada 8 bloques |
+| `data/pueblocriollo/tags/block/calles.json` | Bloques que cuentan como calle para las rampas y los puentes de los pueblos cafetero y costero |
 | `data/pueblocriollo/tags/worldgen/biome/has_structure/` | Biomas de cada una |
-| `data/pueblocriollo/worldgen/template_pool/casas.json` | Qué casas salen en el pueblo colonial y con qué peso. Las de la plaza están en `casas_plaza.json` y las del cafetero en `cafetero/` |
+| `data/pueblocriollo/worldgen/template_pool/casas.json` | Qué casas salen en el pueblo colonial y con qué peso. Las de la plaza están en `casas_plaza.json` y las de los otros pueblos en `cafetero/` y `costero/` |
 
 ## Desarrollo
 
-Los edificios del pueblo colonial se escriben en `tools/build_town.py`, los del cafetero en `tools/coffee_town.py` y los del camino en `tools/road_buildings.py`. El primero genera todos los `.nbt` y el worldgen. No edites esos archivos a mano.
+Los edificios del pueblo colonial se escriben en `tools/build_town.py`, los del cafetero en `tools/coffee_town.py`, los del costero en `tools/port_town.py` y los del camino en `tools/road_buildings.py`. El primero genera todos los `.nbt` y el worldgen. No edites esos archivos a mano.
 
 ```bash
 python3 tools/build_town.py
