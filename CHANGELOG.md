@@ -7,10 +7,13 @@
 - Pueblo cafetero en bosques y selva dispersa: plaza con quiosco de guadua y palmas de cera, iglesia con torre, café, cooperativa con patio de secado, mirador, casas de corredor y de balcón, y cafetales. Sale solo en terreno parejo, y sus calles tienen rampas y puentes para los vehículos.
 - Pueblo costero en playas, siempre de cara al mar: muelle largo, faro, mercado de pescado, restaurante, astillero, plaza con picó y casas de tabla pintada.
 - Pueblo del desierto, inspirado en La Guajira: ranchos de barro y yotojoro con enramadas y chinchorros, molino con jagüey, corrales de chivos, charcas de sal, huertas cercadas con cactus y puesto de mochilas.
+- Pueblo boyacense de tierra fría: plaza empedrada con pila, iglesia de dos torres, alfarería, taller de ruanas, molino de agua, panadería con horno de barro, casonas de balcón, casas de adobe con chimenea, papales y apriscos.
 - Aldeanos vanilla con cama y puesto de trabajo para los 13 oficios, más el tendero, el vendedor ambulante y el mecánico si está `comerciocriollo`.
 - Casas en azul, rojo, amarillo y verde, y casas de tapia con teja vieja, con ventanas de reja, macetas y más muebles por dentro. La tienda, el taller, la fonda y el parador tienen letrero. Requiere `puebloyparamo` 2.2.0.
 - Construcciones sueltas en el camino: finca cafetera, trapiche, capilla, parador y, en pantanos y manglares, un caserío sobre pilotes.
-- Trece logros que guían por los pueblos y las construcciones del camino, con textos en cinco idiomas.
+- Ranchería wayuu en los desiertos: dos ranchos, enramada con vendedor ambulante y corral de chivos.
+- Finca papera en taiga y llanuras nevadas: dos casas de adobe, papal y aprisco.
+- Dieciséis logros que guían por los pueblos y las construcciones del camino, con textos en cinco idiomas.
 - Tablero de encargos en la plaza si está `comerciocriollo`.
 - El taller tiene una cortina metálica que se cierra y se abre con un clic.
 - Dos puestos de mercado en la plaza, panadería y artesanías, y un pescador en el caserío, si está `comerciocriollo`.

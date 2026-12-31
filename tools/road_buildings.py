@@ -1,9 +1,12 @@
-"""Construcciones sueltas en el camino, lejos de los pueblos: finca cafetera, trapiche, capilla, parador y caserío.
+"""Construcciones sueltas en el camino, lejos de los pueblos: finca cafetera, trapiche, capilla, parador, caserío, ranchería y finca papera.
 
 Lo llama build_town.py. Aquí y = 0 es el nivel del suelo: se entra sin escalón.
 """
 from build_town import (BASE, BASES, DATA, FLOOR, FLOWERS, MOD, OLD_ROOF, P, POST, STONE, VILLAGERS, WALL, Piece, beam_with_lamp,
                         dump, planter, pool, shell)
+from desert_town import MUD, SAND, SLATS, SMOOTH, cactus_garden, campfire, family_ranch, goat_pen, hammock, lamp_post, shade
+from highland_town import farmhouse, potato_field, sheepfold
+import highland_town
 
 GUADUA, MAT, FENCE = P + "guadua", P + "esterilla_guadua", P + "cerca_guadua"
 AIR, GRASS = "minecraft:air", "minecraft:grass_block"
@@ -15,6 +18,8 @@ ROAD = {
     "capilla": (2, ["plains", "sunflower_plains", "meadow", "savanna", "forest", "birch_forest", "windswept_hills", "taiga"]),
     "parador": (3, ["plains", "sunflower_plains", "savanna", "savanna_plateau", "forest", "birch_forest", "taiga"]),
     "caserio": (3, ["swamp", "mangrove_swamp"]),
+    "rancheria": (3, ["desert"]),
+    "finca_papera": (3, ["snowy_plains", "snowy_taiga", "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "windswept_forest"]),
 }
 
 # Caserío: filas de pilotes bajo la superficie y altura del piso sobre el fondo de la pieza
@@ -329,9 +334,65 @@ def stilt_hamlet():
     whole.save()
 
 
+def stamp(p, part, dx, dz, step=SMOOTH, people=True):
+    """Copia una pieza de un pueblo dentro de otra. La unión con la calle queda como el piso `step`, o como su portillo."""
+    for (x, y, z), (block, props, nbt) in part.cells.items():
+        if nbt and nbt.get("name") == MOD + "entrada":
+            final, _, state = nbt["final_state"].partition("[")
+            props = dict(pair.split("=") for pair in state.rstrip("]").split(",")) if state else {}
+            p.set(x + dx, y, z + dz, final if y else step, **(props if y else {}))
+        elif not people and nbt and nbt.get("pool", "").endswith("/villagers"):
+            p.set(x + dx, y, z + dz, nbt["final_state"])
+        else:
+            p.cells[x + dx, y, z + dz] = (block, dict(props), nbt)
+    for e in part.entities:
+        x, y, z = e["blockPos"]
+        p.entity(x + dx, y, z + dz, e["nbt"]["id"])
+
+
+def rancheria():
+    """Ranchería wayuu: dos ranchos de una familia, enramada común con fogón y quien vende, y corral de chivos."""
+    p = Piece("camino/rancheria", (23, 11, 28))
+    p.fill((0, 22), (0, 0), (0, 27), SAND)
+    p.fill((0, 22), (1, 10), (0, 27), AIR)
+    stamp(p, goat_pen(), 0, 0)
+    stamp(p, family_ranch("pastor", "rojo", MUD, False), 0, 14)
+    stamp(p, family_ranch("talabartero", "azul", SLATS, True), 14, 14)
+    # Enramada común
+    p.fill((13, 21), (0, 0), (2, 8), SMOOTH)
+    shade(p, (13, 21), (2, 8), 3, [(x, z) for x in (13, 21) for z in (2, 8)])
+    p.fill((17, 17), (3, 3), (3, 7), "minecraft:stripped_spruce_log", axis="z")
+    p.lamp(17, 2, 5, hanging=True)
+    hammock(p, 14, 1, 3)
+    hammock(p, 19, 1, 3)
+    campfire(p, 17, 1, 7)
+    for x, facing in ((15, "west"), (19, "east")):
+        p.set(x, 1, 7, "minecraft:spruce_stairs", facing=facing, half="bottom", shape="straight", waterlogged=False)
+    p.entity(17, 1, 4, "comerciocriollo:vendedor_ambulante", Variant=0)
+    cactus_garden(p, 11, 17, 4)
+    lamp_post(p, 11, 13)
+    lamp_post(p, 22, 11)
+    p.save()
+
+
+def potato_farm():
+    """Finca papera de tierra fría: dos casas de adobe con chimenea, papal y aprisco. Viven cuatro aldeanos."""
+    p = grounds("finca_papera", (23, 12, 25))
+    stamp(p, sheepfold(), 0, 0)
+    stamp(p, potato_field(), 12, 0, people=False)
+    stamp(p, farmhouse("pastor", "verde", OLD_ROOF), 1, 15, "minecraft:stone_bricks")
+    stamp(p, farmhouse("granjero", "azul", MAT), 13, 15, "minecraft:stone_bricks")
+    p.fill((11, 11), (0, 0), (0, 14), "minecraft:gravel")
+    p.fill((5, 17), (0, 0), (13, 14), "minecraft:gravel")
+    highland_town.lamp_post(p, 11, 17)
+    p.save()
+
+
 def build():
     coffee_farm()
     stilt_hamlet()
+    rancheria()
+    potato_farm()
     sugar_mill()
     chapel()
     roadside_inn()

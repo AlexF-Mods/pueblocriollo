@@ -5,6 +5,8 @@
     "minecraft:bricks",
     "minecraft:dark_oak_planks",
     "minecraft:packed_mud",
-    "minecraft:cut_sandstone"
+    "minecraft:cut_sandstone",
+    "minecraft:cobblestone",
+    "minecraft:polished_andesite"
   ]
 }

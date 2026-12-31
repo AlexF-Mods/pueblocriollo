@@ -1,6 +1,6 @@
 {
   "advancements.pueblocriollo.root.title": "Small Town",
-  "advancements.pueblocriollo.root.description": "Plains, savannas, forests, beaches and deserts hide towns with a plaza, and more along the road",
+  "advancements.pueblocriollo.root.description": "Plains, savannas, forests, beaches, deserts and cold lands hide towns with a plaza, and more along the road",
   "advancements.pueblocriollo.find_town.title": "Rooftops Ahead",
   "advancements.pueblocriollo.find_town.description": "Reach a town",
   "advancements.pueblocriollo.find_coffee_town.title": "Coffee Country",
@@ -9,6 +9,8 @@
   "advancements.pueblocriollo.find_port_town.description": "Find the coastal town on a beach: look for the red and white lighthouse",
   "advancements.pueblocriollo.find_desert_town.title": "Land of the Wayuu",
   "advancements.pueblocriollo.find_desert_town.description": "Find the desert town: look for the tall windmill",
+  "advancements.pueblocriollo.find_highland_town.title": "Ruana Country",
+  "advancements.pueblocriollo.find_highland_town.description": "Find the highland town: look for the church with two towers",
   "advancements.pueblocriollo.sleep_in_town.title": "Stay the Night",
   "advancements.pueblocriollo.sleep_in_town.description": "Sleep in a town",
   "advancements.pueblocriollo.trade_in_town.title": "Market Day",
@@ -23,6 +25,10 @@
   "advancements.pueblocriollo.find_inn.description": "Find a roadside inn to eat and rest",
   "advancements.pueblocriollo.find_hamlet.title": "Feet in the Water",
   "advancements.pueblocriollo.find_hamlet.description": "Find a hamlet on stilts in a swamp or mangrove",
+  "advancements.pueblocriollo.find_rancheria.title": "Shade in the Sand",
+  "advancements.pueblocriollo.find_rancheria.description": "Find a ranchería, a Wayuu family homestead in the desert",
+  "advancements.pueblocriollo.find_potato_farm.title": "Small Potatoes",
+  "advancements.pueblocriollo.find_potato_farm.description": "Find a potato farm in snowy or taiga lands: look for the chimneys",
   "advancements.pueblocriollo.find_all.title": "Knows Every Road",
   "advancements.pueblocriollo.find_all.description": "Visit a town, a coffee farm, a sugar mill, a chapel, a roadside inn and a hamlet"
 }

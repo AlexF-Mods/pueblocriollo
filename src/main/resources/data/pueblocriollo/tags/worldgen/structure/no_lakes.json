@@ -4,10 +4,13 @@
     "pueblocriollo:pueblo_cafetero",
     "pueblocriollo:pueblo_costero",
     "pueblocriollo:pueblo_desierto",
+    "pueblocriollo:pueblo_boyacense",
     "pueblocriollo:finca_cafetera",
     "pueblocriollo:trapiche",
     "pueblocriollo:capilla",
     "pueblocriollo:parador",
-    "pueblocriollo:caserio"
+    "pueblocriollo:caserio",
+    "pueblocriollo:rancheria",
+    "pueblocriollo:finca_papera"
   ]
 }

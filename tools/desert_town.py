@@ -323,7 +323,7 @@ def family_ranch(job, color, wall, mirrored):
         p.set(x, 1, 7, f"minecraft:{('red', 'orange', 'black')[x - 3]}_carpet")
     for x in (3, 5):
         p.spawn(x, 0, 8, VILLAGERS, YOTO_BOARD)
-    p.save()
+    return p
 
 
 def flat_house(color):
@@ -384,7 +384,7 @@ def goat_pen():
         p.entity(x, 1, z, "minecraft:goat")
     p.lamp(5, 4, 2)
     p.entrance(5, 1, AIR)
-    p.save()
+    return p
 
 
 def salt_flat():
@@ -445,10 +445,10 @@ def build():
     workshop("desierto/taller", **look)
     colors = list(COLORS)
     for i, job in enumerate(JOBS):
-        family_ranch(job, colors[i % 4], (MUD, SLATS, P + "bahareque")[i % 3], i % 2 == 1)
+        family_ranch(job, colors[i % 4], (MUD, SLATS, P + "bahareque")[i % 3], i % 2 == 1).save()
     for color in colors:
         flat_house(color)
-    goat_pen()
+    goat_pen().save()
     salt_flat()
     melon_patch()
     streets("desierto", KERB, MUD, "calle_arena", lamp_post)

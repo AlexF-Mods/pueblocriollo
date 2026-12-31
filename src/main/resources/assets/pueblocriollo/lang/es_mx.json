@@ -1,6 +1,6 @@
 {
   "advancements.pueblocriollo.root.title": "Pueblo chiquito",
-  "advancements.pueblocriollo.root.description": "En llanuras, sabanas, bosques, playas y desiertos hay pueblos con plaza, y otras cosas en el camino",
+  "advancements.pueblocriollo.root.description": "En llanuras, sabanas, bosques, playas, desiertos y tierra fría hay pueblos con plaza, y otras cosas en el camino",
   "advancements.pueblocriollo.find_town.title": "Ya se ven las tejas",
   "advancements.pueblocriollo.find_town.description": "Llega a un pueblo",
   "advancements.pueblocriollo.find_coffee_town.title": "Eje cafetero",
@@ -9,6 +9,8 @@
   "advancements.pueblocriollo.find_port_town.description": "Encuentra el pueblo costero en una playa: busca el faro rojo y blanco",
   "advancements.pueblocriollo.find_desert_town.title": "Tierra wayuu",
   "advancements.pueblocriollo.find_desert_town.description": "Encuentra el pueblo del desierto: busca el molino de viento",
+  "advancements.pueblocriollo.find_highland_town.title": "Tierra de ruanas",
+  "advancements.pueblocriollo.find_highland_town.description": "Encuentra el pueblo boyacense: busca la iglesia de dos torres",
   "advancements.pueblocriollo.sleep_in_town.title": "Quédese esta noche",
   "advancements.pueblocriollo.sleep_in_town.description": "Duerme en un pueblo",
   "advancements.pueblocriollo.trade_in_town.title": "Día de mercado",
@@ -23,6 +25,10 @@
   "advancements.pueblocriollo.find_inn.description": "Encuentra un parador para comer y descansar",
   "advancements.pueblocriollo.find_hamlet.title": "Con los pies en el agua",
   "advancements.pueblocriollo.find_hamlet.description": "Encuentra un caserío sobre pilotes en un pantano o un manglar",
+  "advancements.pueblocriollo.find_rancheria.title": "Sombra en el arenal",
+  "advancements.pueblocriollo.find_rancheria.description": "Encuentra una ranchería wayuu en el desierto",
+  "advancements.pueblocriollo.find_potato_farm.title": "Con papa y todo",
+  "advancements.pueblocriollo.find_potato_farm.description": "Encuentra una finca papera en la nieve o la taiga: se ve por las chimeneas",
   "advancements.pueblocriollo.find_all.title": "Conoce el camino",
   "advancements.pueblocriollo.find_all.description": "Visita un pueblo, una finca, un trapiche, una capilla, un parador y un caserío"
 }

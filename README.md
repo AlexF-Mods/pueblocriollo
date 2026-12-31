@@ -1,6 +1,6 @@
 # Pueblo Criollo (`pueblocriollo`)
 
-Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales, cafeteros, costeros y del desierto, que se generan en el mundo. En multijugador instálalo en el servidor y en cada cliente.
+Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales, cafeteros, costeros, del desierto y boyacenses, que se generan en el mundo. En multijugador instálalo en el servidor y en cada cliente.
 
 ## Qué trae
 
@@ -34,6 +34,16 @@ Inspirado en las rancherías wayuu de La Guajira.
 - **Calles** de tierra anchas para los vehículos, con rampas y puentes.
 - Aparece en desiertos de dunas suaves, así que es poco común.
 
+### Pueblo boyacense
+
+Pueblo de tierra fría, inspirado en Villa de Leyva y Ráquira.
+
+- **Plaza** empedrada con pila de piedra, nogales, puesto de ruanas, puesto de comida y picó. Alrededor, **iglesia** de dos torres, **panadería** con horno de barro, **alfarería** de fachada de colores con su horno, **taller de ruanas** con ovejas, **molino** de agua, tienda y taller.
+- Casonas blancas de balcón verde o de madera y casas de adobe con chimenea que echa humo.
+- **Papales** cercados de piedra con espantapájaros, y **apriscos** con ovejas. El riego no se congela con el frío.
+- **Calles** empedradas anchas para los vehículos, con rampas y puentes.
+- Aparece en taiga, llanuras nevadas, arboledas y colinas ventosas, donde el terreno sea parejo.
+
 ### En el camino
 
 Lejos de los pueblos:
@@ -45,6 +55,8 @@ Lejos de los pueblos:
 | **Capilla** | Espadaña con campana, bancas, altar y un cofre | Llanuras, praderas, sabana, bosques, taiga y colinas |
 | **Parador** | Cocina, mesas, hamaca y el vendedor ambulante | Llanuras, sabanas, bosques y taiga |
 | **Caserío** | Cuatro casas sobre pilotes, muelle con campana y tablero, y ocho aldeanos | Pantanos y manglares |
+| **Ranchería** | Dos ranchos wayuu, enramada con fogón y vendedor ambulante, y corral de chivos | Desiertos |
+| **Finca papera** | Dos casas de adobe con chimenea, papal con espantapájaros, aprisco y cuatro aldeanos | Taiga y llanuras nevadas |
 
 Todo sale solo en **chunks nuevos**. Una pestaña de logros guía por cada lugar.
 
@@ -73,11 +85,14 @@ Lo de un mod que falte queda vacío. Al generar un pueblo sin `comerciocriollo` 
 /locate structure pueblocriollo:pueblo_cafetero
 /locate structure pueblocriollo:pueblo_costero
 /locate structure pueblocriollo:pueblo_desierto
+/locate structure pueblocriollo:pueblo_boyacense
 /locate structure pueblocriollo:finca_cafetera
 /locate structure pueblocriollo:trapiche
 /locate structure pueblocriollo:capilla
 /locate structure pueblocriollo:parador
 /locate structure pueblocriollo:caserio
+/locate structure pueblocriollo:rancheria
+/locate structure pueblocriollo:finca_papera
 ```
 
 ## Ajustes
@@ -90,14 +105,14 @@ No tiene archivo de configuración: todo se cambia con un datapack.
 | `data/pueblocriollo/worldgen/structure_set/camino.json` | Lo mismo para las construcciones del camino: `spacing` 24 y `separation` 10, y el peso de cada una |
 | `data/pueblocriollo/worldgen/structure/pueblo_cafetero.json` | Qué tan parejo debe ser el terreno, en bloques: `max_step` 7 cada 12 bloques, `max_rise` 16 desde la plaza y `max_street_step` 2 cada 4 bloques de calle. Con valores más altos sale más seguido, pero en laderas |
 | `data/pueblocriollo/worldgen/structure/pueblo_costero.json` | `max_step` 6: desnivel máximo detrás de la plaza, en bloques, cada 8 bloques |
-| `data/pueblocriollo/worldgen/structure/pueblo_desierto.json` | Los mismos límites del cafetero, más holgados: `max_step` 9, `max_rise` 20 y `max_street_step` 3 |
-| `data/pueblocriollo/tags/block/calles.json` | Bloques que cuentan como calle para las rampas y los puentes de los pueblos cafetero, costero y del desierto |
+| `data/pueblocriollo/worldgen/structure/pueblo_desierto.json` y `pueblo_boyacense.json` | Los mismos límites del cafetero, más holgados: `max_step` 9, `max_rise` 20 y `max_street_step` 3 |
+| `data/pueblocriollo/tags/block/calles.json` | Bloques que cuentan como calle para las rampas y los puentes de los pueblos cafetero, costero, del desierto y boyacense |
 | `data/pueblocriollo/tags/worldgen/biome/has_structure/` | Biomas de cada una |
-| `data/pueblocriollo/worldgen/template_pool/casas.json` | Qué casas salen en el pueblo colonial y con qué peso. Las de la plaza están en `casas_plaza.json` y las de los otros pueblos en `cafetero/`, `costero/` y `desierto/` |
+| `data/pueblocriollo/worldgen/template_pool/casas.json` | Qué casas salen en el pueblo colonial y con qué peso. Las de la plaza están en `casas_plaza.json` y las de los otros pueblos en `cafetero/`, `costero/`, `desierto/` y `boyacense/` |
 
 ## Desarrollo
 
-Los edificios del pueblo colonial se escriben en `tools/build_town.py`, los del cafetero en `tools/coffee_town.py`, los del costero en `tools/port_town.py`, los del desierto en `tools/desert_town.py` y los del camino en `tools/road_buildings.py`. El primero genera todos los `.nbt` y el worldgen. No edites esos archivos a mano.
+Los edificios del pueblo colonial se escriben en `tools/build_town.py`, los del cafetero en `tools/coffee_town.py`, los del costero en `tools/port_town.py`, los del desierto en `tools/desert_town.py`, los del boyacense en `tools/highland_town.py` y los del camino en `tools/road_buildings.py`. El primero genera todos los `.nbt` y el worldgen. No edites esos archivos a mano.
 
 ```bash
 python3 tools/build_town.py

@@ -83,6 +83,8 @@ class TownTest {
         List<Path> homes = new ArrayList<>(files(STRUCTURES.resolve("casas"), ".nbt"));
         homes.add(STRUCTURES.resolve("camino/finca_cafetera.nbt"));
         homes.add(STRUCTURES.resolve("camino/caserio.nbt"));
+        homes.add(STRUCTURES.resolve("camino/rancheria.nbt"));
+        homes.add(STRUCTURES.resolve("camino/finca_papera.nbt"));
         files(STRUCTURES.resolve("cafetero"), ".nbt").stream()
                 .filter(file -> file.getFileName().toString().matches("(corredor|balcon)_.*|iglesia.*|cafe\\.nbt|cooperativa.*"))
                 .forEach(homes::add);
@@ -91,6 +93,9 @@ class TownTest {
                 .forEach(homes::add);
         files(STRUCTURES.resolve("desierto"), ".nbt").stream()
                 .filter(file -> file.getFileName().toString().matches("(rancho|cabo)_.*|(tejedoras|palabrero|comedor|tienda|taller)\\.nbt"))
+                .forEach(homes::add);
+        files(STRUCTURES.resolve("boyacense"), ".nbt").stream()
+                .filter(file -> file.getFileName().toString().matches("(casa|casona)_.*|(iglesia|panaderia|alfareria|ruanas|molino|tienda|taller)\\.nbt"))
                 .forEach(homes::add);
         for (Path file : homes) {
             if (file.endsWith("finca.nbt")) {
@@ -108,7 +113,7 @@ class TownTest {
             }
             assertTrue(villagers > 0 && beds >= villagers, file + ": " + beds + " camas, " + villagers + " aldeanos");
         }
-        for (String plaza : List.of("plaza/plaza", "cafetero/plaza", "costero/plaza", "desierto/plaza")) {
+        for (String plaza : List.of("plaza/plaza", "cafetero/plaza", "costero/plaza", "desierto/plaza", "boyacense/plaza")) {
             assertTrue(read(STRUCTURES.resolve(plaza + ".nbt")).values().stream()
                     .anyMatch(cell -> cell.block().equals("minecraft:bell")), plaza);
         }
@@ -119,7 +124,7 @@ class TownTest {
     void townsDoNotShareBiomes() throws IOException {
         Path tags = DATA.resolve("tags/worldgen/biome/has_structure");
         Set<String> biomes = new HashSet<>();
-        for (String town : List.of("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto")) {
+        for (String town : List.of("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto", "pueblo_boyacense")) {
             Matcher m = Pattern.compile("\"minecraft:([a-z_]+)\"").matcher(Files.readString(tags.resolve(town + ".json")));
             while (m.find()) {
                 assertTrue(biomes.add(m.group(1)), "repetido: " + m.group(1));
@@ -139,7 +144,7 @@ class TownTest {
                 placed.add(m.group(1));
             }
         }
-        assertEquals(Set.of("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto", "finca_cafetera", "trapiche", "capilla", "parador", "caserio"), placed);
+        assertEquals(Set.of("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto", "pueblo_boyacense", "finca_cafetera", "trapiche", "capilla", "parador", "caserio", "rancheria", "finca_papera"), placed);
         for (String name : placed) {
             String json = Files.readString(DATA.resolve("worldgen/structure/" + name + ".json"));
             Matcher m = start.matcher(json);
@@ -194,6 +199,51 @@ class TownTest {
         assertEquals(List.of(), broken);
     }
 
+    /**
+     * Recorre a pie cada corral desde sus animales: si se llega al borde de la pieza, se escaparían. Tampoco puede haber
+     * un bloque suelto al que subirse, porque desde ahí pasan por encima del muro.
+     */
+    @Test
+    void penAnimalsCannotWalkOut() throws IOException {
+        List<String> escapes = new ArrayList<>();
+        for (String pen : List.of("desierto/corral", "boyacense/aprisco", "boyacense/ruanas", "camino/finca_papera")) {
+            Path file = STRUCTURES.resolve(pen + ".nbt");
+            Map<List<Integer>, Cell> cells = read(file);
+            CompoundTag root = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+            int width = root.getListOrEmpty("size").getIntOr(0, 0);
+            int depth = root.getListOrEmpty("size").getIntOr(2, 0);
+            List<int[]> pending = new ArrayList<>();
+            for (CompoundTag entity : root.getListOrEmpty("entities").compoundStream().toList()) {
+                ListTag at = entity.getListOrEmpty("blockPos");
+                pending.add(new int[] {at.getIntOr(0, 0), at.getIntOr(2, 0)});
+            }
+            assertTrue(!pending.isEmpty(), pen);
+            Set<List<Integer>> seen = new HashSet<>();
+            while (!pending.isEmpty()) {
+                int[] at = pending.removeLast();
+                String block = blockAt(cells, at[0], 1, at[1]);
+                if (!block.isEmpty() && !block.equals("minecraft:air")) {
+                    boolean open = Stream.of(2, 3).map(y -> blockAt(cells, at[0], y, at[1])).allMatch(b -> b.isEmpty() || b.equals("minecraft:air"));
+                    if (open && !block.matches(".*(_wall|_fence|_fence_gate|:jigsaw)")) {
+                        escapes.add(pen + " " + at[0] + "," + at[1] + " " + block);
+                    }
+                    continue;
+                }
+                if (!seen.add(List.of(at[0], at[1]))) {
+                    continue;
+                }
+                if (at[0] <= 0 || at[1] <= 0 || at[0] >= width - 1 || at[1] >= depth - 1) {
+                    escapes.add(pen + " " + at[0] + "," + at[1]);
+                    continue;
+                }
+                for (int[] step : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    pending.add(new int[] {at[0] + step[0], at[1] + step[1]});
+                }
+            }
+        }
+        assertEquals(List.of(), escapes);
+    }
+
     private static String blockAt(Map<List<Integer>, Cell> cells, int x, int y, int z) {
         Cell cell = cells.get(List.of(x, y, z));
         return cell == null ? "" : cell.block();
@@ -202,7 +252,7 @@ class TownTest {
     /** Las piezas de un mismo lado de la plaza no se pueden tocar: el juego descarta en silencio la que no cabe. */
     @Test
     void everyBuildingAroundThePlazaFitsBesideTheStreet() throws IOException {
-        for (String plaza : List.of("plaza/plaza", "cafetero/plaza", "costero/plaza", "desierto/plaza")) {
+        for (String plaza : List.of("plaza/plaza", "cafetero/plaza", "costero/plaza", "desierto/plaza", "boyacense/plaza")) {
             Map<String, List<int[]>> sides = new HashMap<>();
             for (Map.Entry<List<Integer>, Cell> entry : read(STRUCTURES.resolve(plaza + ".nbt")).entrySet()) {
                 Cell cell = entry.getValue();
@@ -240,7 +290,8 @@ class TownTest {
     @Test
     void streetsContinueFromEveryEnd() throws IOException {
         Map<String, String> streets = Map.of("calles", ID + ":calles", "cafetero/calles", ID + ":cafetero/calles",
-                "costero/calles", ID + ":costero/calles", "desierto/calles", ID + ":desierto/calles");
+                "costero/calles", ID + ":costero/calles", "desierto/calles", ID + ":desierto/calles",
+                "boyacense/calles", ID + ":boyacense/calles");
         for (Map.Entry<String, String> town : streets.entrySet()) {
             for (Path file : files(STRUCTURES.resolve(town.getKey()), ".nbt")) {
                 if (file.endsWith("final.nbt")) {

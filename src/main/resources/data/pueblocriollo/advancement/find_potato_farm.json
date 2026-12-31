@@ -1,0 +1,36 @@
+{
+  "parent": "pueblocriollo:find_town",
+  "display": {
+    "icon": {
+      "id": "minecraft:baked_potato"
+    },
+    "title": {
+      "translate": "advancements.pueblocriollo.find_potato_farm.title"
+    },
+    "description": {
+      "translate": "advancements.pueblocriollo.find_potato_farm.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "c": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "pueblocriollo:finca_papera"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c"
+    ]
+  ]
+}

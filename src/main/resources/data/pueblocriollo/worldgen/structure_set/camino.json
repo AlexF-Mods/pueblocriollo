@@ -29,6 +29,14 @@
     {
       "structure": "pueblocriollo:caserio",
       "weight": 3
+    },
+    {
+      "structure": "pueblocriollo:rancheria",
+      "weight": 3
+    },
+    {
+      "structure": "pueblocriollo:finca_papera",
+      "weight": 3
     }
   ]
 }

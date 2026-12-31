@@ -29,7 +29,7 @@ DOORS = {"azul": "puerta_azul", "rojo": "puerta_roja", "amarillo": "puerta_talla
 WINDOWS = {"azul": "ventana_azul", "rojo": "ventana_roja", "amarillo": "ventana_madera", "verde": "ventana_verde"}
 FLOWERS = {"azul": "maceta_novios", "rojo": "maceta_margaritas", "amarillo": "maceta_geranios", "verde": "maceta_geranios"}
 # Cada uno sale en sus biomas, sin repetir ninguno, así que comparten lugares y frecuencia
-TOWNS = ("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto")
+TOWNS = ("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto", "pueblo_boyacense")
 NEW_ROOF, OLD_ROOF, EARTH = P + "teja_barro", P + "teja_envejecida", P + "tapia_pisada"
 
 VILLAGERS = "minecraft:village/plains/villagers"
@@ -642,6 +642,10 @@ def main():
     surface("calle_arena", rule("minecraft:packed_mud", "minecraft:water", "minecraft:dark_oak_planks"),
             rule("minecraft:cut_sandstone", "minecraft:water", "minecraft:dark_oak_planks"))
 
+    surface("calle_piedra", rule("minecraft:cobblestone", "minecraft:water", "minecraft:dark_oak_planks"),
+            rule("minecraft:polished_andesite", "minecraft:water", "minecraft:dark_oak_planks"),
+            rule("minecraft:cobblestone", None, "minecraft:mossy_cobblestone", 0.12))
+
     def town(name, plaza_pool, kind="minecraft:jigsaw", **extra):
         dump(DATA / f"worldgen/structure/{name}.json", {
             "type": kind, "biomes": f"#{MOD}has_structure/{name}", "step": "surface_structures",
@@ -654,8 +658,9 @@ def main():
          max_street_step=2)
     # El puerto busca la orilla más cercana y se gira hacia el mar (ver PortStructure). Más de 78 no cabría en su búsqueda
     town("pueblo_costero", "costero/plaza", MOD + "puerto", max_step=6, max_distance_from_center=78)
-    # Hay pocos desiertos y sus dunas son suaves: con límites más holgados sale casi el doble y las rampas alcanzan
+    # Hay pocos desiertos y poca tierra fría pareja: con límites más holgados sale cerca del doble y las rampas alcanzan
     town("pueblo_desierto", "desierto/plaza", MOD + "pueblo", max_step=9, max_rise=20, max_street_step=3)
+    town("pueblo_boyacense", "boyacense/plaza", MOD + "pueblo", max_step=9, max_rise=20, max_street_step=3)
     dump(DATA / "worldgen/structure_set/pueblos.json", {
         "placement": {"type": "minecraft:random_spread", "salt": 1810202607, "spacing": 32, "separation": 12,
                       "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 10}},
@@ -667,16 +672,18 @@ def main():
     # Lo que TownStructure reconoce como calle al convertir los escalones en rampas
     dump(DATA / "tags/block/calles.json", {"values": [
         "puebloyparamo:adoquin_colonial", "minecraft:mossy_cobblestone", "minecraft:bricks", "minecraft:dark_oak_planks",
-        "minecraft:packed_mud", "minecraft:cut_sandstone"]})
+        "minecraft:packed_mud", "minecraft:cut_sandstone", "minecraft:cobblestone", "minecraft:polished_andesite"]})
     dump(ROOT / "data/pueblocriollo/tags/worldgen/structure/no_lakes.json",
-         {"values": [MOD + name for name in (*TOWNS, "finca_cafetera", "trapiche", "capilla", "parador", "caserio")]})
+         {"values": [MOD + name for name in (*TOWNS, "finca_cafetera", "trapiche", "capilla", "parador", "caserio", "rancheria", "finca_papera")]})
     import coffee_town  # Usan Piece y las listas de este archivo, así que se cargan al final
     import desert_town
+    import highland_town
     import port_town
     import road_buildings
     coffee_town.build()
     port_town.build()
     desert_town.build()
+    highland_town.build()
     road_buildings.build()
     icon(ROOT / "assets/pueblocriollo/icon.png")
 

@@ -25,6 +25,10 @@
     {
       "structure": "pueblocriollo:pueblo_desierto",
       "weight": 1
+    },
+    {
+      "structure": "pueblocriollo:pueblo_boyacense",
+      "weight": 1
     }
   ]
 }
