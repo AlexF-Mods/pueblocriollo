@@ -5,7 +5,7 @@ Lo llama build_town.py. Las piezas quedan en structure/cafetero; la tienda, el t
 pueblo colonial.
 """
 from build_town import (BASE, BASES, DATA, EARTH, FLOOR, FLOWERS, JOBS, MOD, OLD_ROOF, NEW_ROOF, P, POST, STEP, STONE, VILLAGERS,
-                        WALL, COLORS, Piece, balcony_house, beam_with_lamp, dump, pool, shell, stall)
+                        WALL, COLORS, Piece, balcony_house, beam_with_lamp, dump, pool, shell, stairs_of, stall)
 
 GUADUA, MAT, FENCE = P + "guadua", P + "esterilla_guadua", P + "cerca_guadua"
 AIR, GRASS, BRICK = "minecraft:air", "minecraft:grass_block", "minecraft:bricks"
@@ -13,7 +13,6 @@ LEAVES = {"persistent": True, "distance": 7, "waterlogged": False}
 STAIR = {"half": "bottom", "shape": "straight", "waterlogged": False}
 STAIR_JSON = "[facing=south,half=bottom,shape=straight,waterlogged=false]"
 BIOMES = ["forest", "flower_forest", "birch_forest", "old_growth_birch_forest", "cherry_grove", "sparse_jungle"]
-STREETS, HOUSES = MOD + "cafetero/calles", MOD + "cafetero/casas"
 
 
 def pyramid(p, cx, cz, y, radius, roof=NEW_ROOF):
@@ -21,21 +20,19 @@ def pyramid(p, cx, cz, y, radius, roof=NEW_ROOF):
     for step in range(radius):
         r = radius - step
         for i in range(-r + 1, r):
-            p.set(cx + i, y + step, cz - r, roof + "_stairs", **{**STAIR, "facing": "south"})
-            p.set(cx + i, y + step, cz + r, roof + "_stairs", **{**STAIR, "facing": "north"})
-            p.set(cx - r, y + step, cz + i, roof + "_stairs", **{**STAIR, "facing": "east"})
-            p.set(cx + r, y + step, cz + i, roof + "_stairs", **{**STAIR, "facing": "west"})
+            p.set(cx + i, y + step, cz - r, stairs_of(roof), **{**STAIR, "facing": "south"})
+            p.set(cx + i, y + step, cz + r, stairs_of(roof), **{**STAIR, "facing": "north"})
+            p.set(cx - r, y + step, cz + i, stairs_of(roof), **{**STAIR, "facing": "east"})
+            p.set(cx + r, y + step, cz + i, stairs_of(roof), **{**STAIR, "facing": "west"})
         for dx, dz, facing, shape in ((-r, -r, "south", "outer_left"), (r, -r, "south", "outer_right"),
                                       (-r, r, "north", "outer_right"), (r, r, "north", "outer_left")):
-            p.set(cx + dx, y + step, cz + dz, roof + "_stairs", **{**STAIR, "facing": facing, "shape": shape})
+            p.set(cx + dx, y + step, cz + dz, stairs_of(roof), **{**STAIR, "facing": facing, "shape": shape})
     p.set(cx, y + radius, cz, roof)
 
 
-def wax_palm(p, x, z, y, height):
-    """Palma de cera: tronco pálido y anillado, muy alto, con un penacho de hojas que caen."""
-    p.fill((x, x), (y, y + height - 1), (z, z), "minecraft:birch_log", axis="y")
-    top = y + height
-    leaf = lambda dx, dy, dz: p.set(x + dx, top + dy, z + dz, "minecraft:jungle_leaves", **LEAVES)
+def palm_crown(p, x, y, z):
+    """Penacho de palma sobre el tronco: hojas largas que caen y cortas en diagonal."""
+    leaf = lambda dx, dy, dz: p.set(x + dx, y + dy, z + dz, "minecraft:jungle_leaves", **LEAVES)
     leaf(0, 0, 0)
     leaf(0, 1, 0)
     for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -47,6 +44,12 @@ def wax_palm(p, x, z, y, height):
         for dz in (-1, 1):
             leaf(dx, 0, dz)
             leaf(2 * dx, -1, 2 * dz)
+
+
+def wax_palm(p, x, z, y, height):
+    """Palma de cera: tronco pálido y anillado, muy alto, con un penacho de hojas que caen."""
+    p.fill((x, x), (y, y + height - 1), (z, z), "minecraft:birch_log", axis="y")
+    palm_crown(p, x, y + height, z)
 
 
 def lamp_post(p, x, z, color):
@@ -64,8 +67,8 @@ def garden(p, cx, cz, color, flowers, height):
     wax_palm(p, cx, cz, 2, height)
 
 
-def kiosk(p, c):
-    """Quiosco de guadua con techo de teja, abierto por los cuatro lados; adentro se vende café."""
+def kiosk(p, c, roof=NEW_ROOF):
+    """Quiosco de guadua de 7x7 abierto por los cuatro lados, centrado en (c, c)."""
     p.fill((c - 2, c + 2), (1, 1), (c - 2, c + 2), P + "adoquin_colonial_slab", type="bottom", waterlogged=False)
     for dx in (-3, 3):
         for dz in (-3, 3):
@@ -77,10 +80,13 @@ def kiosk(p, c):
         for b in (-2, 2):
             p.set(c + a, 1, c + b, FENCE)
             p.set(c + b, 1, c + a, FENCE)
-    pyramid(p, c, c, 5, 4)
+    pyramid(p, c, c, 5, 4, roof)
     p.fill((c - 2, c + 2), (4, 4), (c, c), GUADUA, axis="x")
     p.lamp(c, 3, c, hanging=True)
-    # Mostrador con el café al fuego
+
+
+def coffee_counter(p, c):
+    """Mostrador del quiosco con el café al fuego y quien lo vende."""
     p.set(c - 1, 1, c + 2, "minecraft:stripped_oak_log", axis="y")
     p.set(c + 1, 1, c + 2, "minecraft:stripped_oak_log", axis="y")
     p.set(c, 1, c + 2, "minecraft:campfire", {"id": "minecraft:campfire"}, facing="north", lit=True, signal_fire=False, waterlogged=False)
@@ -110,6 +116,7 @@ def plaza():
         for dz in (0, 1):
             p.set(side, 1, z + dz - (z < c), "minecraft:dark_oak_stairs", **{**STAIR, "facing": facing})
     kiosk(p, c)
+    coffee_counter(p, c)
     # Campana, donde se reúnen los aldeanos, y tablero de encargos
     p.set(c, 1, c - 7, BASE)
     p.set(c, 2, c - 7, "minecraft:bell", {"id": "minecraft:bell"}, attachment="floor", facing="north", powered=False)
@@ -447,34 +454,47 @@ def coffee_plot():
     p.save()
 
 
-def street(name, length, lots=(), end=True, lamps=()):
+def street(town, name, length, lots=(), end=True, lamps=()):
     """Calle de 5 bloques de ancho, donde caben la chiva y el Yipao, con andén de ladrillo a cada lado.
 
     El andén también evita que crezcan árboles pegados a la vía.
     """
-    p = Piece("cafetero/calles/" + name, (7, 5, length))
+    p = Piece(f"{town}/calles/{name}", (7, 5, length))
+    streets = f"{MOD}{town}/calles"
     p.fill((0, 6), (0, 0), (0, length - 1), BRICK)
     p.fill((1, 5), (0, 0), (0, length - 1), STONE)
     p.fill((0, 6), (1, 4), (0, length - 1), AIR)
-    p.jigsaw(3, 1, 0, "north", MOD + "calle_ancha", MOD + "calle_ancha", STREETS if end else "minecraft:empty")
+    p.jigsaw(3, 1, 0, "north", MOD + "calle_ancha", MOD + "calle_ancha", streets if end else "minecraft:empty")
     if end:
-        p.jigsaw(3, 1, length - 1, "south", MOD + "calle_ancha", MOD + "calle_ancha", STREETS)
+        p.jigsaw(3, 1, length - 1, "south", MOD + "calle_ancha", MOD + "calle_ancha", streets)
     for z in lots:
         for x, side in ((0, "west"), (6, "east")):
-            p.jigsaw(x, 1, z, side, MOD + "entrada", MOD + "entrada", HOUSES)
+            p.jigsaw(x, 1, z, side, MOD + "entrada", MOD + "entrada", f"{MOD}{town}/casas")
     for x, z, color in lamps:
         lamp_post(p, x, z, color)
     p.save()
 
 
-def crossroad():
-    p = Piece("cafetero/calles/cruce", (7, 5, 7))
+def crossroad(town):
+    p = Piece(f"{town}/calles/cruce", (7, 5, 7))
     p.fill((0, 6), (0, 0), (0, 6), STONE)
     p.walls((2, 4), (0, 0), (2, 4), BRICK)
     p.fill((0, 6), (1, 4), (0, 6), AIR)
     for x, z, side in ((3, 0, "north"), (3, 6, "south"), (0, 3, "west"), (6, 3, "east")):
-        p.jigsaw(x, 1, z, side, MOD + "calle_ancha", MOD + "calle_ancha", STREETS)
+        p.jigsaw(x, 1, z, side, MOD + "calle_ancha", MOD + "calle_ancha", f"{MOD}{town}/calles")
     p.save()
+
+
+def streets(town):
+    """Las piezas de calle de un pueblo y sus listas. Las casas salen de la lista «casas» del mismo pueblo."""
+    street(town, "salida", 13, lamps=((0, 6, "rojo"), (6, 6, "azul")))
+    street(town, "recta", 26, lots=(6, 19), lamps=((0, 12, "amarillo"), (6, 13, "verde")))
+    street(town, "final", 3, end=False, lamps=((1, 2, "azul"), (5, 2, "azul")))
+    crossroad(town)
+    follow = {"street_piece": MOD + "calle_ancha"}
+    pool(town + "/salidas", [(town + "/calles/salida", 1)], **follow)
+    pool(town + "/calles", [(town + "/calles/recta", 4), (town + "/calles/cruce", 1)], f"{MOD}{town}/finales", **follow)
+    pool(town + "/finales", [(town + "/calles/final", 1)], **follow)
 
 
 def build():
@@ -493,17 +513,10 @@ def build():
     balconies = (("azul", "rojo"), ("rojo", "amarillo"), ("amarillo", "verde"), ("verde", "azul"))
     for i, (color, balcony) in enumerate(balconies):
         balcony_house("cafetero/balcon_" + color, color, balcony, (OLD_ROOF, NEW_ROOF)[i % 2])
-    street("salida", 13, lamps=((0, 6, "rojo"), (6, 6, "azul")))
-    street("recta", 26, lots=(6, 19), lamps=((0, 12, "amarillo"), (6, 13, "verde")))
-    street("final", 3, end=False, lamps=((1, 2, "azul"), (5, 2, "azul")))
-    crossroad()
+    streets("cafetero")
 
     for name in ("plaza", "iglesia", "cafe", "cooperativa", "mirador"):
         pool("cafetero/" + name, [("cafetero/" + name, 1)])
     pool("cafetero/casas", [(f"cafetero/corredor_{h[0]}", 4) for h in corridors] + [(f"cafetero/balcon_{b[0]}", 4) for b in balconies]
          + [("casas/" + job, 1) for job in JOBS] + [("cafetero/cafetal", 6)])
-    processors = MOD + "calle_ancha"
-    pool("cafetero/salidas", [("cafetero/calles/salida", 1)], street_piece=processors)
-    pool("cafetero/calles", [("cafetero/calles/recta", 4), ("cafetero/calles/cruce", 1)], MOD + "cafetero/finales", street_piece=processors)
-    pool("cafetero/finales", [("cafetero/calles/final", 1)], street_piece=processors)
     dump(DATA / "tags/worldgen/biome/has_structure/pueblo_cafetero.json", {"values": ["minecraft:" + b for b in BIOMES]})

@@ -29,7 +29,7 @@ DOORS = {"azul": "puerta_azul", "rojo": "puerta_roja", "amarillo": "puerta_talla
 WINDOWS = {"azul": "ventana_azul", "rojo": "ventana_roja", "amarillo": "ventana_madera", "verde": "ventana_verde"}
 FLOWERS = {"azul": "maceta_novios", "rojo": "maceta_margaritas", "amarillo": "maceta_geranios", "verde": "maceta_geranios"}
 # Cada uno sale en sus biomas, sin repetir ninguno, así que comparten lugares y frecuencia
-TOWNS = ("pueblo", "pueblo_cafetero")
+TOWNS = ("pueblo", "pueblo_cafetero", "pueblo_costero")
 NEW_ROOF, OLD_ROOF, EARTH = P + "teja_barro", P + "teja_envejecida", P + "tapia_pisada"
 
 VILLAGERS = "minecraft:village/plains/villagers"
@@ -93,6 +93,10 @@ def write_nbt(path, root):
     path.parent.mkdir(parents=True, exist_ok=True)
     # mtime=0: el mismo script produce siempre los mismos bytes
     path.write_bytes(gzip.compress(out.getvalue(), 9, mtime=0))
+
+
+def stairs_of(block):
+    return block.removesuffix("_planks") + "_stairs"
 
 
 # --- Plano de una pieza ----------------------------------------------------------------------------------------------
@@ -176,7 +180,7 @@ class Piece:
             if depth % 2 and z == depth // 2:
                 self.fill((0, w - 1), (y, y), (z, z), self.roof)
             else:
-                self.fill((0, w - 1), (y, y), (z, z), self.roof + "_stairs",
+                self.fill((0, w - 1), (y, y), (z, z), stairs_of(self.roof),
                           facing="south" if z < depth / 2 else "north", half="bottom", shape="straight", waterlogged=False)
 
     def _connect(self):
@@ -265,10 +269,10 @@ def house(name, color, job=None, wall=WALL, roof=NEW_ROOF):
     p.save()
 
 
-def balcony_house(name, color, balcony=None, roof=NEW_ROOF):
+def balcony_house(name, color, balcony=None, roof=NEW_ROOF, wall=WALL):
     """Casa de dos pisos con balcón corrido sobre la calle, del color de la casa o de otro. Las camas quedan abajo, donde llegan los aldeanos."""
     balcony = P + "balcon_" + (balcony or color)
-    p = shell(name, 9, 10, wall_h=7, color=color, roof=roof)
+    p = shell(name, 9, 10, wall_h=7, color=color, roof=roof, wall=wall)
     p.fill((0, 8), (4, 4), (0, 0), FLOOR)
     p.fill((1, 7), (4, 4), (2, 7), FLOOR)
     p.walls((0, 8), (4, 4), (1, 8), POST)
@@ -639,11 +643,13 @@ def main():
             "type": kind, "biomes": f"#{MOD}has_structure/{name}", "step": "surface_structures",
             "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": MOD + plaza_pool, "size": 5,
             "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG",
-            "max_distance_from_center": 100, "use_expansion_hack": False, **extra})
+            "max_distance_from_center": 100, "use_expansion_hack": False} | extra)
     town("pueblo", "plaza")
     # Los bosques son más quebrados que las llanuras: este pueblo descarta las laderas (ver TownStructure)
     town("pueblo_cafetero", "cafetero/plaza", MOD + "pueblo", max_step=7, max_rise=16,
          max_street_step=2)
+    # El puerto busca la orilla más cercana y se gira hacia el mar (ver PortStructure). Más de 78 no cabría en su búsqueda
+    town("pueblo_costero", "costero/plaza", MOD + "puerto", max_step=6, max_distance_from_center=78)
     dump(DATA / "worldgen/structure_set/pueblos.json", {
         "placement": {"type": "minecraft:random_spread", "salt": 1810202607, "spacing": 32, "separation": 12,
                       "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 10}},
@@ -658,8 +664,10 @@ def main():
     dump(ROOT / "data/pueblocriollo/tags/worldgen/structure/no_lakes.json",
          {"values": [MOD + name for name in (*TOWNS, "finca_cafetera", "trapiche", "capilla", "parador", "caserio")]})
     import coffee_town  # Usan Piece y las listas de este archivo, así que se cargan al final
+    import port_town
     import road_buildings
     coffee_town.build()
+    port_town.build()
     road_buildings.build()
     icon(ROOT / "assets/pueblocriollo/icon.png")
 

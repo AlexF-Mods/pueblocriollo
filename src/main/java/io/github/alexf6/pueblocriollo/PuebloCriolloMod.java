@@ -1,5 +1,6 @@
 package io.github.alexf6.pueblocriollo;
 
+import io.github.alexf6.pueblocriollo.worldgen.PortStructure;
 import io.github.alexf6.pueblocriollo.worldgen.TownStructure;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.Registry;
@@ -13,5 +14,6 @@ public class PuebloCriolloMod implements ModInitializer {
     @Override
     public void onInitialize() {
         Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "pueblo"), TownStructure.TYPE);
+        Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "puerto"), PortStructure.TYPE);
     }
 }

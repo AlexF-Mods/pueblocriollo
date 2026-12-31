@@ -24,6 +24,12 @@ final class TownStreets {
     private static final BlockState BRIDGE = Blocks.DARK_OAK_PLANKS.defaultBlockState();
     private static final BlockState VERGE = Blocks.DIRT_PATH.defaultBlockState();
 
+    /** Pilotes del muelle. Su pieza sigue la superficie del agua, así que llegan solo hasta ella. */
+    private static final Block PILE = Blocks.STRIPPED_SPRUCE_LOG;
+    /** Cuánto se busca un pilote bajo lo más alto de la columna, que puede ser el techo del quiosco, y cuánto se alarga como mucho, en bloques. */
+    private static final int PILE_SEARCH = 8;
+    private static final int MAX_PILE = 40;
+
     private static final int MAX_RAMP = 4;
     private static final int MAX_BRIDGE = 12;
     private static final int MIN_BRIDGE_DEPTH = 6;
@@ -69,6 +75,30 @@ final class TownStreets {
                     trimLeaves(level, pos, x, z, ramps[row][column]);
                 } else if (!plaza.intersects(x, z, x, z) && Ramps.isNearStreet(heights, row, column, VERGE_WIDTH)) {
                     makeVerge(level, pos, x, z);
+                }
+            }
+        }
+    }
+
+    /** Alarga hasta el fondo los pilotes que quedaron sobre el agua. Solo toca su chunk: O(16×16) más lo que alargue. */
+    static void sinkPiles(WorldGenLevel level, BoundingBox chunk) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = chunk.minX(); x <= chunk.maxX(); x++) {
+            for (int z = chunk.minZ(); z <= chunk.maxZ(); z++) {
+                int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+                int y = top;
+                while (y > top - PILE_SEARCH && !level.getBlockState(pos.set(x, y, z)).is(PILE)) {
+                    y--;
+                }
+                BlockState pile = level.getBlockState(pos.set(x, y, z));
+                if (!pile.is(PILE)) {
+                    continue;
+                }
+                while (level.getBlockState(pos.set(x, y, z)).is(PILE)) {
+                    y--;
+                }
+                for (int left = MAX_PILE; left > 0 && !level.getFluidState(pos.set(x, y, z)).isEmpty(); left--, y--) {
+                    level.setBlock(pos, pile, Block.UPDATE_CLIENTS);
                 }
             }
         }
