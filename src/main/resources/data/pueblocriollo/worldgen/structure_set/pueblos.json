@@ -21,6 +21,10 @@
     {
       "structure": "pueblocriollo:pueblo_costero",
       "weight": 1
+    },
+    {
+      "structure": "pueblocriollo:pueblo_desierto",
+      "weight": 1
     }
   ]
 }

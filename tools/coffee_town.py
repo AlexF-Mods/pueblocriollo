@@ -454,15 +454,16 @@ def coffee_plot():
     p.save()
 
 
-def street(town, name, length, lots=(), end=True, lamps=()):
-    """Calle de 5 bloques de ancho, donde caben la chiva y el Yipao, con andén de ladrillo a cada lado.
+def street(town, name, length, look, lots=(), end=True, lamps=()):
+    """Calle de 5 bloques de ancho, donde caben la chiva y el Yipao, con andén a cada lado. look: (andén, calzada, poste).
 
     El andén también evita que crezcan árboles pegados a la vía.
     """
+    kerb, paving, post = look
     p = Piece(f"{town}/calles/{name}", (7, 5, length))
     streets = f"{MOD}{town}/calles"
-    p.fill((0, 6), (0, 0), (0, length - 1), BRICK)
-    p.fill((1, 5), (0, 0), (0, length - 1), STONE)
+    p.fill((0, 6), (0, 0), (0, length - 1), kerb)
+    p.fill((1, 5), (0, 0), (0, length - 1), paving)
     p.fill((0, 6), (1, 4), (0, length - 1), AIR)
     p.jigsaw(3, 1, 0, "north", MOD + "calle_ancha", MOD + "calle_ancha", streets if end else "minecraft:empty")
     if end:
@@ -471,27 +472,32 @@ def street(town, name, length, lots=(), end=True, lamps=()):
         for x, side in ((0, "west"), (6, "east")):
             p.jigsaw(x, 1, z, side, MOD + "entrada", MOD + "entrada", f"{MOD}{town}/casas")
     for x, z, color in lamps:
-        lamp_post(p, x, z, color)
+        post(p, x, z, color)
     p.save()
 
 
-def crossroad(town):
+def crossroad(town, look):
+    kerb, paving, _ = look
     p = Piece(f"{town}/calles/cruce", (7, 5, 7))
-    p.fill((0, 6), (0, 0), (0, 6), STONE)
-    p.walls((2, 4), (0, 0), (2, 4), BRICK)
+    p.fill((0, 6), (0, 0), (0, 6), paving)
+    p.walls((2, 4), (0, 0), (2, 4), kerb)
     p.fill((0, 6), (1, 4), (0, 6), AIR)
     for x, z, side in ((3, 0, "north"), (3, 6, "south"), (0, 3, "west"), (6, 3, "east")):
         p.jigsaw(x, 1, z, side, MOD + "calle_ancha", MOD + "calle_ancha", f"{MOD}{town}/calles")
     p.save()
 
 
-def streets(town):
-    """Las piezas de calle de un pueblo y sus listas. Las casas salen de la lista «casas» del mismo pueblo."""
-    street(town, "salida", 13, lamps=((0, 6, "rojo"), (6, 6, "azul")))
-    street(town, "recta", 26, lots=(6, 19), lamps=((0, 12, "amarillo"), (6, 13, "verde")))
-    street(town, "final", 3, end=False, lamps=((1, 2, "azul"), (5, 2, "azul")))
-    crossroad(town)
-    follow = {"street_piece": MOD + "calle_ancha"}
+def streets(town, kerb=BRICK, paving=STONE, surface="calle_ancha", post=lamp_post):
+    """Las piezas de calle de un pueblo y sus listas. Las casas salen de la lista «casas» del mismo pueblo.
+
+    kerb y paving deben estar en la etiqueta «calles»; surface es la lista de procesadores que las acomoda al terreno.
+    """
+    look = (kerb, paving, post)
+    street(town, "salida", 13, look, lamps=((0, 6, "rojo"), (6, 6, "azul")))
+    street(town, "recta", 26, look, lots=(6, 19), lamps=((0, 12, "amarillo"), (6, 13, "verde")))
+    street(town, "final", 3, look, end=False, lamps=((1, 2, "azul"), (5, 2, "azul")))
+    crossroad(town, look)
+    follow = {"street_piece": MOD + surface}
     pool(town + "/salidas", [(town + "/calles/salida", 1)], **follow)
     pool(town + "/calles", [(town + "/calles/recta", 4), (town + "/calles/cruce", 1)], f"{MOD}{town}/finales", **follow)
     pool(town + "/finales", [(town + "/calles/final", 1)], **follow)

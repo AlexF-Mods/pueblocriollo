@@ -89,6 +89,9 @@ class TownTest {
         files(STRUCTURES.resolve("costero"), ".nbt").stream()
                 .filter(file -> file.getFileName().toString().matches("(isla|balcon)_.*|restaurante.*"))
                 .forEach(homes::add);
+        files(STRUCTURES.resolve("desierto"), ".nbt").stream()
+                .filter(file -> file.getFileName().toString().matches("(rancho|cabo)_.*|(tejedoras|palabrero|comedor|tienda|taller)\\.nbt"))
+                .forEach(homes::add);
         for (Path file : homes) {
             if (file.endsWith("finca.nbt")) {
                 continue;
@@ -105,7 +108,7 @@ class TownTest {
             }
             assertTrue(villagers > 0 && beds >= villagers, file + ": " + beds + " camas, " + villagers + " aldeanos");
         }
-        for (String plaza : List.of("plaza/plaza", "cafetero/plaza", "costero/plaza")) {
+        for (String plaza : List.of("plaza/plaza", "cafetero/plaza", "costero/plaza", "desierto/plaza")) {
             assertTrue(read(STRUCTURES.resolve(plaza + ".nbt")).values().stream()
                     .anyMatch(cell -> cell.block().equals("minecraft:bell")), plaza);
         }
@@ -116,7 +119,7 @@ class TownTest {
     void townsDoNotShareBiomes() throws IOException {
         Path tags = DATA.resolve("tags/worldgen/biome/has_structure");
         Set<String> biomes = new HashSet<>();
-        for (String town : List.of("pueblo", "pueblo_cafetero", "pueblo_costero")) {
+        for (String town : List.of("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto")) {
             Matcher m = Pattern.compile("\"minecraft:([a-z_]+)\"").matcher(Files.readString(tags.resolve(town + ".json")));
             while (m.find()) {
                 assertTrue(biomes.add(m.group(1)), "repetido: " + m.group(1));
@@ -136,7 +139,7 @@ class TownTest {
                 placed.add(m.group(1));
             }
         }
-        assertEquals(Set.of("pueblo", "pueblo_cafetero", "pueblo_costero", "finca_cafetera", "trapiche", "capilla", "parador", "caserio"), placed);
+        assertEquals(Set.of("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto", "finca_cafetera", "trapiche", "capilla", "parador", "caserio"), placed);
         for (String name : placed) {
             String json = Files.readString(DATA.resolve("worldgen/structure/" + name + ".json"));
             Matcher m = start.matcher(json);
@@ -165,10 +168,41 @@ class TownTest {
         assertEquals(List.of(), blocked);
     }
 
+    /** Un cactus se rompe en cuanto algo cambia a su lado si toca un bloque o no está sobre arena. */
+    @Test
+    void everyCactusStandsAloneOnSand() throws IOException {
+        // Sin "": un vecino fuera de la pieza puede ser terreno sólido
+        Set<String> soft = Set.of("minecraft:air", "minecraft:dead_bush", "minecraft:short_dry_grass", "minecraft:melon_stem");
+        List<String> broken = new ArrayList<>();
+        for (Path file : files(STRUCTURES, ".nbt")) {
+            Map<List<Integer>, Cell> cells = read(file);
+            cells.forEach((pos, cell) -> {
+                if (!cell.block().equals("minecraft:cactus")) {
+                    return;
+                }
+                int x = pos.get(0);
+                int y = pos.get(1);
+                int z = pos.get(2);
+                String below = blockAt(cells, x, y - 1, z);
+                boolean alone = Stream.of(blockAt(cells, x + 1, y, z), blockAt(cells, x - 1, y, z),
+                        blockAt(cells, x, y, z + 1), blockAt(cells, x, y, z - 1)).allMatch(soft::contains);
+                if (!alone || !below.equals("minecraft:sand") && !below.equals("minecraft:cactus")) {
+                    broken.add(file + " " + pos);
+                }
+            });
+        }
+        assertEquals(List.of(), broken);
+    }
+
+    private static String blockAt(Map<List<Integer>, Cell> cells, int x, int y, int z) {
+        Cell cell = cells.get(List.of(x, y, z));
+        return cell == null ? "" : cell.block();
+    }
+
     /** Las piezas de un mismo lado de la plaza no se pueden tocar: el juego descarta en silencio la que no cabe. */
     @Test
     void everyBuildingAroundThePlazaFitsBesideTheStreet() throws IOException {
-        for (String plaza : List.of("plaza/plaza", "cafetero/plaza", "costero/plaza")) {
+        for (String plaza : List.of("plaza/plaza", "cafetero/plaza", "costero/plaza", "desierto/plaza")) {
             Map<String, List<int[]>> sides = new HashMap<>();
             for (Map.Entry<List<Integer>, Cell> entry : read(STRUCTURES.resolve(plaza + ".nbt")).entrySet()) {
                 Cell cell = entry.getValue();
@@ -206,7 +240,7 @@ class TownTest {
     @Test
     void streetsContinueFromEveryEnd() throws IOException {
         Map<String, String> streets = Map.of("calles", ID + ":calles", "cafetero/calles", ID + ":cafetero/calles",
-                "costero/calles", ID + ":costero/calles");
+                "costero/calles", ID + ":costero/calles", "desierto/calles", ID + ":desierto/calles");
         for (Map.Entry<String, String> town : streets.entrySet()) {
             for (Path file : files(STRUCTURES.resolve(town.getKey()), ".nbt")) {
                 if (file.endsWith("final.nbt")) {

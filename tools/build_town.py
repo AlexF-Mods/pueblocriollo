@@ -29,7 +29,7 @@ DOORS = {"azul": "puerta_azul", "rojo": "puerta_roja", "amarillo": "puerta_talla
 WINDOWS = {"azul": "ventana_azul", "rojo": "ventana_roja", "amarillo": "ventana_madera", "verde": "ventana_verde"}
 FLOWERS = {"azul": "maceta_novios", "rojo": "maceta_margaritas", "amarillo": "maceta_geranios", "verde": "maceta_geranios"}
 # Cada uno sale en sus biomas, sin repetir ninguno, así que comparten lugares y frecuencia
-TOWNS = ("pueblo", "pueblo_cafetero", "pueblo_costero")
+TOWNS = ("pueblo", "pueblo_cafetero", "pueblo_costero", "pueblo_desierto")
 NEW_ROOF, OLD_ROOF, EARTH = P + "teja_barro", P + "teja_envejecida", P + "tapia_pisada"
 
 VILLAGERS = "minecraft:village/plains/villagers"
@@ -187,7 +187,8 @@ class Piece:
         """Al generar no se recalculan las uniones: balcones y vidrios deben quedar conectados aquí."""
         def joins(block):
             return block.endswith(("glass_pane", "_fence", P + "cerca_guadua")) or block.startswith(P + "balcon_")
-        solid = {WALL, EARTH, STONE, POST, FLOOR, P + "bahareque", P + "guadua", NEW_ROOF, OLD_ROOF, *(P + base for base in BASES.values())}
+        solid = {WALL, EARTH, STONE, POST, FLOOR, P + "bahareque", P + "guadua", NEW_ROOF, OLD_ROOF, *(P + base for base in BASES.values()),
+                 "minecraft:packed_mud", "minecraft:stripped_spruce_log", "minecraft:spruce_planks"}
         for (x, y, z), (block, props, _) in self.cells.items():
             if joins(block):
                 for side, (dx, dz) in SIDES.items():
@@ -306,9 +307,9 @@ def balcony_house(name, color, balcony=None, roof=NEW_ROOF, wall=WALL):
     p.save()
 
 
-def shop():
+def shop(name="plaza/tienda", **look):
     """Tienda de barrio: el tendero atiende tras el mostrador; los barriles dan trabajo a un pescador."""
-    p = shell("plaza/tienda", 9, 9, color="rojo")
+    p = shell(name, 9, 9, color="rojo", **look)
     for i, x in enumerate(range(9)):
         p.set(x, 3, 0, "minecraft:red_wool" if i % 2 == 0 else "minecraft:yellow_wool")
     for x in range(2, 8):
@@ -329,9 +330,9 @@ def shop():
     p.save()
 
 
-def workshop():
+def workshop(name="plaza/taller", **look):
     """Taller con cortina metálica, abierta de fábrica: el mecánico vende vehículos; la mesa de herrería y el alto horno dan trabajo."""
-    p = shell("plaza/taller", 9, 10, color="azul")
+    p = shell(name, 9, 10, color="azul", **look)
     for y in (1, 2, 3):
         p.fill((3, 5), (y, y), (1, 1), P + "cortina_metalica_azul", facing="north", open=True, powered=False, top=y == 3)
     p.fill((2, 6), (0, 0), (1, 8), STONE)
@@ -638,6 +639,9 @@ def main():
     surface("calle", bridge, moss)
     surface("calle_ancha", bridge, rule("minecraft:bricks", "minecraft:water", "minecraft:dark_oak_planks"), moss)
 
+    surface("calle_arena", rule("minecraft:packed_mud", "minecraft:water", "minecraft:dark_oak_planks"),
+            rule("minecraft:cut_sandstone", "minecraft:water", "minecraft:dark_oak_planks"))
+
     def town(name, plaza_pool, kind="minecraft:jigsaw", **extra):
         dump(DATA / f"worldgen/structure/{name}.json", {
             "type": kind, "biomes": f"#{MOD}has_structure/{name}", "step": "surface_structures",
@@ -650,6 +654,8 @@ def main():
          max_street_step=2)
     # El puerto busca la orilla más cercana y se gira hacia el mar (ver PortStructure). Más de 78 no cabría en su búsqueda
     town("pueblo_costero", "costero/plaza", MOD + "puerto", max_step=6, max_distance_from_center=78)
+    # Hay pocos desiertos y sus dunas son suaves: con límites más holgados sale casi el doble y las rampas alcanzan
+    town("pueblo_desierto", "desierto/plaza", MOD + "pueblo", max_step=9, max_rise=20, max_street_step=3)
     dump(DATA / "worldgen/structure_set/pueblos.json", {
         "placement": {"type": "minecraft:random_spread", "salt": 1810202607, "spacing": 32, "separation": 12,
                       "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 10}},
@@ -660,14 +666,17 @@ def main():
     dump(DATA / "tags/worldgen/structure/pueblos.json", {"values": [MOD + name for name in TOWNS]})
     # Lo que TownStructure reconoce como calle al convertir los escalones en rampas
     dump(DATA / "tags/block/calles.json", {"values": [
-        "puebloyparamo:adoquin_colonial", "minecraft:mossy_cobblestone", "minecraft:bricks", "minecraft:dark_oak_planks"]})
+        "puebloyparamo:adoquin_colonial", "minecraft:mossy_cobblestone", "minecraft:bricks", "minecraft:dark_oak_planks",
+        "minecraft:packed_mud", "minecraft:cut_sandstone"]})
     dump(ROOT / "data/pueblocriollo/tags/worldgen/structure/no_lakes.json",
          {"values": [MOD + name for name in (*TOWNS, "finca_cafetera", "trapiche", "capilla", "parador", "caserio")]})
     import coffee_town  # Usan Piece y las listas de este archivo, así que se cargan al final
+    import desert_town
     import port_town
     import road_buildings
     coffee_town.build()
     port_town.build()
+    desert_town.build()
     road_buildings.build()
     icon(ROOT / "assets/pueblocriollo/icon.png")
 

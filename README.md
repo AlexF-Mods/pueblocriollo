@@ -1,6 +1,6 @@
 # Pueblo Criollo (`pueblocriollo`)
 
-Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales, cafeteros y costeros, que se generan en el mundo. En multijugador instálalo en el servidor y en cada cliente.
+Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales, cafeteros, costeros y del desierto, que se generan en el mundo. En multijugador instálalo en el servidor y en cada cliente.
 
 ## Qué trae
 
@@ -23,6 +23,16 @@ Fabric, Minecraft 26.3, Java 25. Pueblos colombianos, coloniales, cafeteros y co
 - **Muelle** largo que entra al mar, con quiosco y dos botes en la punta. Cabe un vehículo.
 - Casas de tabla pintada sobre pilotes, casas de balcón blanco y un **astillero** con una lancha a medio hacer.
 - Aparece en playas, siempre con el muelle hacia el mar. Necesita agua honda al frente y tierra detrás, así que es poco común.
+
+### Pueblo del desierto
+
+Inspirado en las rancherías wayuu de La Guajira.
+
+- **Plaza** con un tejido de rombos en el piso, una enramada grande con chinchorros y fogón, cardones, árboles de dividivi inclinados por el viento, puesto de mochilas y picó. Alrededor, **molino** de viento con jagüey, enramada de **tejedoras**, casa del **palabrero**, comedor, tienda y taller.
+- Ranchos de barro y de yotojoro (la madera seca del cardón), cada uno con su enramada, y casas de techo plano como las del Cabo de la Vela.
+- **Corrales** con chivos, charcas de **sal** y huertas de patilla cercadas con cactus.
+- **Calles** de tierra anchas para los vehículos, con rampas y puentes.
+- Aparece en desiertos de dunas suaves, así que es poco común.
 
 ### En el camino
 
@@ -62,6 +72,7 @@ Lo de un mod que falte queda vacío. Al generar un pueblo sin `comerciocriollo` 
 /locate structure pueblocriollo:pueblo
 /locate structure pueblocriollo:pueblo_cafetero
 /locate structure pueblocriollo:pueblo_costero
+/locate structure pueblocriollo:pueblo_desierto
 /locate structure pueblocriollo:finca_cafetera
 /locate structure pueblocriollo:trapiche
 /locate structure pueblocriollo:capilla
@@ -79,13 +90,14 @@ No tiene archivo de configuración: todo se cambia con un datapack.
 | `data/pueblocriollo/worldgen/structure_set/camino.json` | Lo mismo para las construcciones del camino: `spacing` 24 y `separation` 10, y el peso de cada una |
 | `data/pueblocriollo/worldgen/structure/pueblo_cafetero.json` | Qué tan parejo debe ser el terreno, en bloques: `max_step` 7 cada 12 bloques, `max_rise` 16 desde la plaza y `max_street_step` 2 cada 4 bloques de calle. Con valores más altos sale más seguido, pero en laderas |
 | `data/pueblocriollo/worldgen/structure/pueblo_costero.json` | `max_step` 6: desnivel máximo detrás de la plaza, en bloques, cada 8 bloques |
-| `data/pueblocriollo/tags/block/calles.json` | Bloques que cuentan como calle para las rampas y los puentes de los pueblos cafetero y costero |
+| `data/pueblocriollo/worldgen/structure/pueblo_desierto.json` | Los mismos límites del cafetero, más holgados: `max_step` 9, `max_rise` 20 y `max_street_step` 3 |
+| `data/pueblocriollo/tags/block/calles.json` | Bloques que cuentan como calle para las rampas y los puentes de los pueblos cafetero, costero y del desierto |
 | `data/pueblocriollo/tags/worldgen/biome/has_structure/` | Biomas de cada una |
-| `data/pueblocriollo/worldgen/template_pool/casas.json` | Qué casas salen en el pueblo colonial y con qué peso. Las de la plaza están en `casas_plaza.json` y las de los otros pueblos en `cafetero/` y `costero/` |
+| `data/pueblocriollo/worldgen/template_pool/casas.json` | Qué casas salen en el pueblo colonial y con qué peso. Las de la plaza están en `casas_plaza.json` y las de los otros pueblos en `cafetero/`, `costero/` y `desierto/` |
 
 ## Desarrollo
 
-Los edificios del pueblo colonial se escriben en `tools/build_town.py`, los del cafetero en `tools/coffee_town.py`, los del costero en `tools/port_town.py` y los del camino en `tools/road_buildings.py`. El primero genera todos los `.nbt` y el worldgen. No edites esos archivos a mano.
+Los edificios del pueblo colonial se escriben en `tools/build_town.py`, los del cafetero en `tools/coffee_town.py`, los del costero en `tools/port_town.py`, los del desierto en `tools/desert_town.py` y los del camino en `tools/road_buildings.py`. El primero genera todos los `.nbt` y el worldgen. No edites esos archivos a mano.
 
 ```bash
 python3 tools/build_town.py
