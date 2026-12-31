@@ -1,0 +1,14 @@
+{
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "pueblocriollo:cafetero/calles/final",
+        "processors": "pueblocriollo:calle_ancha",
+        "projection": "terrain_matching"
+      }
+    }
+  ],
+  "fallback": "minecraft:empty"
+}

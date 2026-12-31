@@ -1,8 +1,10 @@
 {
   "advancements.pueblocriollo.root.title": "Pueblo chiquito",
-  "advancements.pueblocriollo.root.description": "En llanuras, sabanas y praderas hay pueblos con plaza, y otras cosas en el camino",
+  "advancements.pueblocriollo.root.description": "En llanuras, sabanas, praderas y bosques hay pueblos con plaza, y otras cosas en el camino",
   "advancements.pueblocriollo.find_town.title": "Ya se ven las tejas",
   "advancements.pueblocriollo.find_town.description": "Llegá a un pueblo",
+  "advancements.pueblocriollo.find_coffee_town.title": "Eje cafetero",
+  "advancements.pueblocriollo.find_coffee_town.description": "Encontrá el pueblo cafetero en un bosque, un cerezal o una selva dispersa: buscá las palmas de cera",
   "advancements.pueblocriollo.sleep_in_town.title": "Quédese esta noche",
   "advancements.pueblocriollo.sleep_in_town.description": "Dormí en un pueblo",
   "advancements.pueblocriollo.trade_in_town.title": "Día de mercado",

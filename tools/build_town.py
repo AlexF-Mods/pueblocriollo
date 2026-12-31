@@ -28,6 +28,8 @@ BASES = {"azul": "zocalo_colonial", "rojo": "zocalo_rojo", "amarillo": "zocalo_a
 DOORS = {"azul": "puerta_azul", "rojo": "puerta_roja", "amarillo": "puerta_tallada", "verde": "puerta_verde"}
 WINDOWS = {"azul": "ventana_azul", "rojo": "ventana_roja", "amarillo": "ventana_madera", "verde": "ventana_verde"}
 FLOWERS = {"azul": "maceta_novios", "rojo": "maceta_margaritas", "amarillo": "maceta_geranios", "verde": "maceta_geranios"}
+# Cada uno sale en sus biomas, sin repetir ninguno, así que comparten lugares y frecuencia
+TOWNS = ("pueblo", "pueblo_cafetero")
 NEW_ROOF, OLD_ROOF, EARTH = P + "teja_barro", P + "teja_envejecida", P + "tapia_pisada"
 
 VILLAGERS = "minecraft:village/plains/villagers"
@@ -132,9 +134,9 @@ class Piece:
         """Punto donde aparece un habitante, encima del bloque (x, y, z)."""
         self.jigsaw(x, y, z, "up", "minecraft:bottom", "minecraft:bottom", pool, final)
 
-    def entity(self, x, y, z, entity):
+    def entity(self, x, y, z, entity, **nbt):
         self.entities.append({"blockPos": [x, y, z], "pos": [Double(x + 0.5), Double(y), Double(z + 0.5)],
-                              "nbt": {"id": entity}})
+                              "nbt": {"id": entity, **nbt}})
 
     def door(self, x, z, y=1, facing="south"):
         for y, half in ((y, "lower"), (y + 1, "upper")):
@@ -263,15 +265,16 @@ def house(name, color, job=None, wall=WALL, roof=NEW_ROOF):
     p.save()
 
 
-def balcony_house(color, roof=NEW_ROOF):
-    """Casa de dos pisos con balcón corrido sobre la calle. Las camas quedan abajo, donde llegan los aldeanos."""
-    p = shell("casas/balcon_" + color, 9, 10, wall_h=7, color=color, roof=roof)
+def balcony_house(name, color, balcony=None, roof=NEW_ROOF):
+    """Casa de dos pisos con balcón corrido sobre la calle, del color de la casa o de otro. Las camas quedan abajo, donde llegan los aldeanos."""
+    balcony = P + "balcon_" + (balcony or color)
+    p = shell(name, 9, 10, wall_h=7, color=color, roof=roof)
     p.fill((0, 8), (4, 4), (0, 0), FLOOR)
     p.fill((1, 7), (4, 4), (2, 7), FLOOR)
     p.walls((0, 8), (4, 4), (1, 8), POST)
-    p.fill((0, 8), (5, 5), (0, 0), P + "balcon_" + color)
+    p.fill((0, 8), (5, 5), (0, 0), balcony)
     for x in (0, 8):
-        p.fill((x, x), (6, 6), (0, 0), P + "balcon_" + color)
+        p.fill((x, x), (6, 6), (0, 0), balcony)
         p.fill((x, x), (0, 0), (0, 0), P + BASES[color])
         p.fill((x, x), (1, 3), (0, 0), POST, axis="y")
         for z in (3, 6):
@@ -517,7 +520,7 @@ def plaza():
             if at == c:
                 p.jigsaw(x, 1, z, side, MOD + "calle", MOD + "calle", MOD + "salidas")
             else:
-                p.jigsaw(x, 1, z, side, MOD + "entrada", MOD + "entrada", MOD + lots.get((side, at), "casas"))
+                p.jigsaw(x, 1, z, side, MOD + "entrada", MOD + "entrada", MOD + lots.get((side, at), "casas_plaza"))
     p.save()
 
 
@@ -558,12 +561,13 @@ def dump(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def pool(name, entries, fallback="minecraft:empty", street_piece=False):
+def pool(name, entries, fallback="minecraft:empty", street_piece=None):
+    """street_piece: lista de procesadores de las piezas que siguen el terreno; sin ella, la pieza es rígida."""
     dump(DATA / f"worldgen/template_pool/{name}.json", {
         "elements": [{"weight": weight, "element": {
             "element_type": "minecraft:single_pool_element",
             "location": MOD + piece,
-            "processors": MOD + "calle" if street_piece else {"processors": []},
+            "processors": street_piece if street_piece else {"processors": []},
             "projection": "terrain_matching" if street_piece else "rigid",
         }} for piece, weight in entries],
         "fallback": fallback})
@@ -598,7 +602,7 @@ def main():
     colors = list(COLORS)
     for i, color in enumerate(colors):
         house("casas/casa_" + color, color)
-        balcony_house(color, roof=(NEW_ROOF, OLD_ROOF)[i % 2])
+        balcony_house("casas/balcon_" + color, color, roof=(NEW_ROOF, OLD_ROOF)[i % 2])
     for i, (job, block) in enumerate(JOBS.items()):
         # Una de cada tres es de tapia, con la teja vieja
         rustic = i % 3 == 2
@@ -611,11 +615,12 @@ def main():
     pool("plaza", [("plaza/plaza", 1)])
     for name in ("iglesia", "tienda", "fonda", "taller"):
         pool(name, [("plaza/" + name, 1)])
-    pool("casas", [(f"casas/casa_{c}", 2) for c in colors] + [(f"casas/balcon_{c}", 2) for c in colors]
-         + [("casas/" + job, 2) for job in JOBS] + [("casas/finca", 3)])
-    pool("salidas", [("calles/salida", 1)], street_piece=True)
-    pool("calles", [("calles/recta", 4), ("calles/cruce", 2)], MOD + "finales", street_piece=True)
-    pool("finales", [("calles/final", 1)], street_piece=True)
+    homes = [(f"casas/casa_{c}", 2) for c in colors] + [(f"casas/balcon_{c}", 2) for c in colors] + [("casas/" + job, 2) for job in JOBS]
+    pool("casas", homes + [("casas/finca", 3)])
+    pool("casas_plaza", homes)  # La finca es tan ancha que junto a la plaza le quitaría el sitio a la calle
+    pool("salidas", [("calles/salida", 1)], street_piece=MOD + "calle")
+    pool("calles", [("calles/recta", 4), ("calles/cruce", 2)], MOD + "finales", street_piece=MOD + "calle")
+    pool("finales", [("calles/final", 1)], street_piece=MOD + "calle")
 
     def rule(block, location, output, chance=None):
         test = {"predicate_type": "minecraft:block_match", "block": block}
@@ -623,25 +628,38 @@ def main():
             test = {"predicate_type": "minecraft:random_block_match", "block": block, "probability": chance}
         where = {"predicate_type": "minecraft:block_match", "block": location} if location else {"predicate_type": "minecraft:always_true"}
         return {"input_predicate": test, "location_predicate": where, "output_state": output}
-    dump(DATA / "worldgen/processor_list/calle.json", {"processors": [{"processor_type": "minecraft:rule", "rules": [
-        rule(STONE, "minecraft:water", "minecraft:dark_oak_planks"),
-        rule(STONE, None, "minecraft:mossy_cobblestone", 0.08),
-    ]}]})
-    dump(DATA / "worldgen/structure/pueblo.json", {
-        "type": "minecraft:jigsaw", "biomes": "#" + MOD + "has_structure/pueblo", "step": "surface_structures",
-        "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": MOD + "plaza", "size": 5,
-        "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG",
-        "max_distance_from_center": 100, "use_expansion_hack": False})
+    def surface(name, *rules):
+        dump(DATA / f"worldgen/processor_list/{name}.json", {"processors": [{"processor_type": "minecraft:rule", "rules": list(rules)}]})
+    bridge, moss = rule(STONE, "minecraft:water", "minecraft:dark_oak_planks"), rule(STONE, None, "minecraft:mossy_cobblestone", 0.08)
+    surface("calle", bridge, moss)
+    surface("calle_ancha", bridge, rule("minecraft:bricks", "minecraft:water", "minecraft:dark_oak_planks"), moss)
+
+    def town(name, plaza_pool, kind="minecraft:jigsaw", **extra):
+        dump(DATA / f"worldgen/structure/{name}.json", {
+            "type": kind, "biomes": f"#{MOD}has_structure/{name}", "step": "surface_structures",
+            "terrain_adaptation": "beard_thin", "spawn_overrides": {}, "start_pool": MOD + plaza_pool, "size": 5,
+            "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG",
+            "max_distance_from_center": 100, "use_expansion_hack": False, **extra})
+    town("pueblo", "plaza")
+    # Los bosques son más quebrados que las llanuras: este pueblo descarta las laderas (ver TownStructure)
+    town("pueblo_cafetero", "cafetero/plaza", MOD + "pueblo", max_step=7, max_rise=16,
+         max_street_step=2)
     dump(DATA / "worldgen/structure_set/pueblos.json", {
         "placement": {"type": "minecraft:random_spread", "salt": 1810202607, "spacing": 32, "separation": 12,
                       "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 10}},
-        "structures": [{"structure": MOD + "pueblo", "weight": 1}]})
+        "structures": [{"structure": MOD + name, "weight": 1} for name in TOWNS]})
     dump(DATA / "tags/worldgen/biome/has_structure/pueblo.json", {"values": [
         "minecraft:plains", "minecraft:sunflower_plains", "minecraft:savanna", "minecraft:meadow"]})
-    dump(ROOT / "data/minecraft/tags/worldgen/structure/village.json", {"values": [MOD + "pueblo"]})
+    dump(ROOT / "data/minecraft/tags/worldgen/structure/village.json", {"values": [MOD + name for name in TOWNS]})
+    dump(DATA / "tags/worldgen/structure/pueblos.json", {"values": [MOD + name for name in TOWNS]})
+    # Lo que TownStructure reconoce como calle al convertir los escalones en rampas
+    dump(DATA / "tags/block/calles.json", {"values": [
+        "puebloyparamo:adoquin_colonial", "minecraft:mossy_cobblestone", "minecraft:bricks", "minecraft:dark_oak_planks"]})
     dump(ROOT / "data/pueblocriollo/tags/worldgen/structure/no_lakes.json",
-         {"values": [MOD + name for name in ("pueblo", "finca_cafetera", "trapiche", "capilla", "parador", "caserio")]})
-    import road_buildings  # Usa Piece y las listas de este archivo, así que se carga al final
+         {"values": [MOD + name for name in (*TOWNS, "finca_cafetera", "trapiche", "capilla", "parador", "caserio")]})
+    import coffee_town  # Usan Piece y las listas de este archivo, así que se cargan al final
+    import road_buildings
+    coffee_town.build()
     road_buildings.build()
     icon(ROOT / "assets/pueblocriollo/icon.png")
 

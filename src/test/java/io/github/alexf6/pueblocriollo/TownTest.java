@@ -83,6 +83,9 @@ class TownTest {
         List<Path> homes = new ArrayList<>(files(STRUCTURES.resolve("casas"), ".nbt"));
         homes.add(STRUCTURES.resolve("camino/finca_cafetera.nbt"));
         homes.add(STRUCTURES.resolve("camino/caserio.nbt"));
+        files(STRUCTURES.resolve("cafetero"), ".nbt").stream()
+                .filter(file -> file.getFileName().toString().matches("(corredor|balcon)_.*|iglesia.*|cafe\\.nbt|cooperativa.*"))
+                .forEach(homes::add);
         for (Path file : homes) {
             if (file.endsWith("finca.nbt")) {
                 continue;
@@ -99,8 +102,24 @@ class TownTest {
             }
             assertTrue(villagers > 0 && beds >= villagers, file + ": " + beds + " camas, " + villagers + " aldeanos");
         }
-        assertTrue(read(STRUCTURES.resolve("plaza/plaza.nbt")).values().stream()
-                .anyMatch(cell -> cell.block().equals("minecraft:bell")));
+        for (String plaza : List.of("plaza/plaza", "cafetero/plaza")) {
+            assertTrue(read(STRUCTURES.resolve(plaza + ".nbt")).values().stream()
+                    .anyMatch(cell -> cell.block().equals("minecraft:bell")), plaza);
+        }
+    }
+
+    /** Los pueblos comparten lugares: con un bioma repetido saldría uno u otro al azar. */
+    @Test
+    void townsDoNotShareBiomes() throws IOException {
+        Path tags = DATA.resolve("tags/worldgen/biome/has_structure");
+        Set<String> biomes = new HashSet<>();
+        for (String town : List.of("pueblo", "pueblo_cafetero")) {
+            Matcher m = Pattern.compile("\"minecraft:([a-z_]+)\"").matcher(Files.readString(tags.resolve(town + ".json")));
+            while (m.find()) {
+                assertTrue(biomes.add(m.group(1)), "repetido: " + m.group(1));
+            }
+        }
+        assertTrue(biomes.size() >= 10);
     }
 
     /** Cada construcción de un grupo necesita su definición, su lista de piezas y sus biomas; si falta algo, el mundo no carga. */
@@ -114,7 +133,7 @@ class TownTest {
                 placed.add(m.group(1));
             }
         }
-        assertEquals(Set.of("pueblo", "finca_cafetera", "trapiche", "capilla", "parador", "caserio"), placed);
+        assertEquals(Set.of("pueblo", "pueblo_cafetero", "finca_cafetera", "trapiche", "capilla", "parador", "caserio"), placed);
         for (String name : placed) {
             String json = Files.readString(DATA.resolve("worldgen/structure/" + name + ".json"));
             Matcher m = start.matcher(json);
@@ -143,16 +162,56 @@ class TownTest {
         assertEquals(List.of(), blocked);
     }
 
+    /** Las piezas de un mismo lado de la plaza no se pueden tocar: el juego descarta en silencio la que no cabe. */
+    @Test
+    void everyBuildingAroundThePlazaFitsBesideTheStreet() throws IOException {
+        for (String plaza : List.of("plaza/plaza", "cafetero/plaza")) {
+            Map<String, List<int[]>> sides = new HashMap<>();
+            for (Map.Entry<List<Integer>, Cell> entry : read(STRUCTURES.resolve(plaza + ".nbt")).entrySet()) {
+                Cell cell = entry.getValue();
+                String side = cell.properties().getStringOr("orientation", "").replace("_up", "");
+                String pool = cell.nbt().getStringOr("pool", "");
+                if (!cell.block().equals("minecraft:jigsaw") || !pool.startsWith(ID) || side.equals("up_north")) {
+                    continue;
+                }
+                int at = entry.getKey().get(side.equals("north") || side.equals("south") ? 0 : 2);
+                int half = widest(pool.substring(ID.length() + 1)) / 2;
+                sides.computeIfAbsent(side, k -> new ArrayList<>()).add(new int[] {at - half, at + half});
+            }
+            assertEquals(4, sides.size(), plaza);
+            sides.forEach((side, spans) -> {
+                spans.sort((a, b) -> a[0] - b[0]);
+                for (int i = 1; i < spans.size(); i++) {
+                    assertTrue(spans.get(i - 1)[1] < spans.get(i)[0], plaza + " " + side + ": se tocan los lotes " + (i - 1) + " y " + i);
+                }
+            });
+        }
+    }
+
+    /** Ancho de fachada de la pieza más ancha de una lista. */
+    private static int widest(String pool) throws IOException {
+        Matcher m = Pattern.compile("\"location\": \"" + ID + ":([a-z_/]+)\"").matcher(Files.readString(POOLS.resolve(pool + ".json")));
+        int width = 0;
+        while (m.find()) {
+            CompoundTag root = NbtIo.readCompressed(STRUCTURES.resolve(m.group(1) + ".nbt"), NbtAccounter.unlimitedHeap());
+            width = Math.max(width, root.getListOrEmpty("size").getIntOr(0, 0));
+        }
+        return width;
+    }
+
     /** Una pieza se une por cualquiera de sus puntas: si una no continuara, la calle se cortaría al azar. */
     @Test
     void streetsContinueFromEveryEnd() throws IOException {
-        for (Path file : files(STRUCTURES.resolve("calles"), ".nbt")) {
-            if (file.endsWith("final.nbt")) {
-                continue;
-            }
-            for (Cell cell : read(file).values()) {
-                if (cell.nbt().getStringOr("name", "").equals(ID + ":calle")) {
-                    assertEquals(ID + ":calles", cell.nbt().getStringOr("pool", ""), file.toString());
+        Map<String, String> streets = Map.of("calles", ID + ":calles", "cafetero/calles", ID + ":cafetero/calles");
+        for (Map.Entry<String, String> town : streets.entrySet()) {
+            for (Path file : files(STRUCTURES.resolve(town.getKey()), ".nbt")) {
+                if (file.endsWith("final.nbt")) {
+                    continue;
+                }
+                for (Cell cell : read(file).values()) {
+                    if (cell.nbt().getStringOr("name", "").startsWith(ID + ":calle")) {
+                        assertEquals(town.getValue(), cell.nbt().getStringOr("pool", ""), file.toString());
+                    }
                 }
             }
         }

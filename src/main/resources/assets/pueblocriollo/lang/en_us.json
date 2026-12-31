@@ -1,8 +1,10 @@
 {
   "advancements.pueblocriollo.root.title": "Small Town",
-  "advancements.pueblocriollo.root.description": "Plains, savannas and meadows hide towns with a plaza, and more along the road",
+  "advancements.pueblocriollo.root.description": "Plains, savannas, meadows and forests hide towns with a plaza, and more along the road",
   "advancements.pueblocriollo.find_town.title": "Rooftops Ahead",
   "advancements.pueblocriollo.find_town.description": "Reach a town",
+  "advancements.pueblocriollo.find_coffee_town.title": "Coffee Country",
+  "advancements.pueblocriollo.find_coffee_town.description": "Find the coffee town in a forest, cherry grove or sparse jungle: look for the tall wax palms",
   "advancements.pueblocriollo.sleep_in_town.title": "Stay the Night",
   "advancements.pueblocriollo.sleep_in_town.description": "Sleep in a town",
   "advancements.pueblocriollo.trade_in_town.title": "Market Day",

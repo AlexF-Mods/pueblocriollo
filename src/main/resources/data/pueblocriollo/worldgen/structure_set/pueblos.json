@@ -13,6 +13,10 @@
     {
       "structure": "pueblocriollo:pueblo",
       "weight": 1
+    },
+    {
+      "structure": "pueblocriollo:pueblo_cafetero",
+      "weight": 1
     }
   ]
 }
