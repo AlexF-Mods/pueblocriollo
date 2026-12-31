@@ -220,6 +220,7 @@ def roadside_inn():
     p.set(7, 2, 6, "homestead:televisor", facing="north", lit=True)
     p.tall(4, 1, 6, "homestead:nevera", "north")
     p.chest(8, 1, 6, "north", "minecraft:chests/village/village_plains_house")
+    p.rana(11, 1, 6)
     # Baranda verde con paso al centro, mesas y hamaca
     for x in (1, 2, 3, 9, 10, 11):
         p.set(x, 1, 0, P + "balcon_verde")

@@ -41,6 +41,7 @@ Pueblo de tierra fría, inspirado en Villa de Leyva y Ráquira.
 - **Plaza** empedrada con pila de piedra, nogales, puesto de ruanas, puesto de comida y picó. Alrededor, **iglesia** de dos torres, **panadería** con horno de barro, **alfarería** de fachada de colores con su horno, **taller de ruanas** con ovejas, **molino** de agua, tienda y taller.
 - Casonas blancas de balcón verde o de madera y casas de adobe con chimenea que echa humo.
 - **Papales** cercados de piedra con espantapájaros, y **apriscos** con ovejas. El riego no se congela con el frío.
+- **Cancha de tejo** con ramada, bancas, mesa de rana y un baúl con tejos, mechas y argollas, si está `juegoscriollos`.
 - **Calles** empedradas anchas para los vehículos, con rampas y puentes.
 - Aparece en taiga, llanuras nevadas, arboledas y colinas ventosas, donde el terreno sea parejo.
 
@@ -53,7 +54,7 @@ Lejos de los pueblos:
 | **Finca cafetera** | Casa con corredor, patio de secado, cafetal y dos aldeanos | Llanuras, praderas, bosques y selva dispersa |
 | **Trapiche** | Molino de caña, hornilla con chimenea y cañaduzal | Llanuras, sabanas y selvas |
 | **Capilla** | Espadaña con campana, bancas, altar y un cofre | Llanuras, praderas, sabana, bosques, taiga y colinas |
-| **Parador** | Cocina, mesas, hamaca y el vendedor ambulante | Llanuras, sabanas, bosques y taiga |
+| **Parador** | Cocina, mesas, hamaca, el vendedor ambulante y mesa de rana si está `juegoscriollos` | Llanuras, sabanas, bosques y taiga |
 | **Caserío** | Cuatro casas sobre pilotes, muelle con campana y tablero, y ocho aldeanos | Pantanos y manglares |
 | **Ranchería** | Dos ranchos wayuu, enramada con fogón y vendedor ambulante, y corral de chivos | Desiertos |
 | **Finca papera** | Dos casas de adobe con chimenea, papal con espantapájaros, aprisco y cuatro aldeanos | Taiga y llanuras nevadas |
@@ -74,6 +75,7 @@ El tendero, el vendedor ambulante, el mecánico, la panadera, la artesana y el p
 | `comerciocriollo` | No | Tendero, vendedor ambulante, mecánico, panadera, artesana, pescador y tablero de encargos |
 | `gastronomia` 1.1.0+ | No | Olla de barro y café de las fincas |
 | `homestead` | No | Sillas Rimax, mesas, cómodas, hamacas, mecedoras, lámparas, televisores, neveras y armarios |
+| `juegoscriollos` | No | Cancha de tejo del pueblo boyacense, y mesa de rana ahí, en el café y en el parador |
 | `musicacriolla` | No | Picó de la plaza |
 
 Lo de un mod que falte queda vacío. Al generar un pueblo sin `comerciocriollo` el registro avisa `Skipping Entity`; no es un error.

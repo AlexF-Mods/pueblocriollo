@@ -494,6 +494,50 @@ def sheepfold():
     return p
 
 
+def tejo_court():
+    """Cancha de tejo: calle de tierra pisada con ramada para lanzar, bancas, mesa de rana y, al fondo, el cajón de greda.
+    Los juegos y lo que trae el baúl son de juegoscriollos; sin ese mod queda la calle con su paredón."""
+    p = Piece("boyacense/cancha_tejo", (9, 7, 15))
+    p.fill((0, 8), (0, 0), (0, 14), GRASS, snowy=False)
+    p.fill((0, 8), (1, 6), (0, 14), AIR)
+    p.walls((0, 8), (1, 1), (0, 14), DRY_WALL)
+    p.fill((2, 6), (0, 0), (1, 13), DIRT)
+    p.fill((3, 5), (0, 0), (3, 3), "minecraft:spruce_planks")  # Línea de lanzamiento, a 10 bloques del bocín
+    # Ramada de lanzadores, abierta hacia la cancha
+    for x in (0, 8):
+        for z in (0, 4):
+            p.fill((x, x), (1, 3), (z, z), WOOD, axis="y")
+    p.fill((0, 8), (4, 4), (0, 4), MAT + "_slab", type="bottom", waterlogged=False)
+    p.lamp(2, 3, 2, hanging=True)
+    p.lamp(6, 3, 2, hanging=True)
+    # Paredón y alero que cuidan el cajón
+    p.fill((2, 6), (1, 3), (14, 14), "minecraft:spruce_planks")
+    for x in (1, 7):
+        p.fill((x, x), (1, 3), (14, 14), WOOD, axis="y")
+    p.fill((1, 7), (4, 4), (12, 14), MAT + "_slab", type="bottom", waterlogged=False)
+    p.lamp(2, 3, 13, hanging=True)
+    p.lamp(6, 3, 13, hanging=True)
+    for y, half in ((1, "lower"), (2, "upper")):
+        for column, x in enumerate((5, 4, 3)):  # Vista de frente, desde el norte, la izquierda queda al oriente
+            center = column == 1 and half == "lower"
+            p.set(x, y, 13, "juegoscriollos:cancha_tejo", {"id": "juegoscriollos:cancha_tejo", "Mechas": 15} if center else None,
+                  facing="north", half=half, column=column)
+    for z in (6, 7, 9, 10):
+        p.set(7, 1, z, "minecraft:spruce_stairs", **{**STAIR, "facing": "east"})
+    for z in (5, 6):
+        p.set(1, 1, z, "minecraft:spruce_stairs", **{**STAIR, "facing": "west"})
+    # Mesa de rana, con sitio para tirar desde las bancas
+    p.fill((1, 1), (0, 0), (7, 11), DIRT)
+    p.rana(1, 1, 12)
+    p.chest(7, 1, 2, "west", "juegoscriollos:chests/cancha_tejo")
+    barrel(p, 1, 1, 1)
+    barrel(p, 1, 1, 2, "east")
+    barrel(p, 1, 2, 1, "east")
+    p.entrance(4, 1, "minecraft:spruce_fence_gate[facing=south,in_wall=true,open=true,powered=false]")
+    dry_walls(p)
+    return p
+
+
 def build():
     plaza()
     church()
@@ -510,10 +554,11 @@ def build():
         balcony_house("boyacense/casona_" + color, color, "verde" if color in ("verde", "rojo") else "amarillo", OLD_ROOF)
     potato_field().save()
     sheepfold().save()
+    tejo_court().save()
     streets("boyacense", KERB, PAVING, "calle_piedra", lamp_post)
 
     for name in ("plaza", "iglesia", "panaderia", "alfareria", "ruanas", "molino", "taller", "tienda"):
         pool("boyacense/" + name, [("boyacense/" + name, 1)])
     pool("boyacense/casas", [("boyacense/casa_" + job, 2) for job in JOBS] + [("boyacense/casona_" + c, 3) for c in colors]
-         + [("boyacense/papal", 6), ("boyacense/aprisco", 4)])
+         + [("boyacense/papal", 6), ("boyacense/aprisco", 4), ("boyacense/cancha_tejo", 2)])
     dump(DATA / "tags/worldgen/biome/has_structure/pueblo_boyacense.json", {"values": ["minecraft:" + b for b in BIOMES]})

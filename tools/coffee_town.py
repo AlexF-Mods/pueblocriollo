@@ -271,6 +271,7 @@ def cafe():
     p.set(5, 5, 9, "homestead:hamaca", facing="east", part="foot")
     p.set(6, 5, 9, "homestead:hamaca", facing="east", part="head")
     p.set(9, 5, 9, "homestead:mecedora", facing="west")
+    p.rana(3, 5, 9)
     p.chest(9, 5, 7, "west", "minecraft:chests/village/village_plains_house")
     beam_with_lamp(p, 8, 5)
     p.save()

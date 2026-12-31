@@ -186,6 +186,17 @@
         },
         "projection": "rigid"
       }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "pueblocriollo:boyacense/cancha_tejo",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
     }
   ],
   "fallback": "minecraft:empty"

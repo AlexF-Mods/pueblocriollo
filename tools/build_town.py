@@ -154,6 +154,12 @@ class Piece:
         for dy, half in ((0, "lower"), (1, "upper")):
             self.set(x, y + dy, z, block, facing=facing, half=half)
 
+    def rana(self, x, y, z):
+        """Mesa de rana de juegoscriollos, de frente al norte. Necesita 3 bloques libres delante para tirar."""
+        for dy, half in ((0, "lower"), (1, "upper")):
+            self.set(x, y + dy, z, "juegoscriollos:juego_rana", {"id": "juegoscriollos:juego_rana"} if dy == 0 else None,
+                     facing="north", half=half)
+
     def bed(self, x, y, foot_z, color):
         for z, part in ((foot_z, "foot"), (foot_z + 1, "head")):
             self.set(x, y, z, f"minecraft:{color}_bed", {"id": "minecraft:bed"}, facing="south", part=part, occupied=False)
