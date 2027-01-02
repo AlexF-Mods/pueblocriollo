@@ -63,7 +63,7 @@ Todo sale solo en **chunks nuevos**. Una pestaña de logros guía por cada lugar
 
 ## Los aldeanos siguen igual
 
-Cada pueblo es una aldea normal: camas, campana y puestos de trabajo. Los aldeanos son los de vanilla, con sus oficios, esmeraldas, reposición, crianza y gólem. El mod no cambia sus intercambios ni las aldeas vanilla. Hay edificio para los 13 oficios, aunque cada pueblo sale con una mezcla distinta.
+Cada pueblo es una aldea normal: camas, campana y puestos de trabajo. Los aldeanos son los de vanilla, con sus oficios, esmeraldas, reposición, crianza y gólem. Lo único que se suma a sus intercambios es el mapa de un pueblo; las aldeas vanilla no cambian. Hay edificio para los 13 oficios, aunque cada pueblo sale con una mezcla distinta.
 
 El tendero, el vendedor ambulante, el mecánico, la panadera, la artesana y el pescador (este en el caserío) de `comerciocriollo` viven ahí **además** de los aldeanos y comercian en pesos.
 
@@ -81,6 +81,13 @@ El tendero, el vendedor ambulante, el mecánico, la panadera, la artesana y el p
 Lo de un mod que falte queda vacío. Al generar un pueblo sin `comerciocriollo` el registro avisa `Skipping Entity`; no es un error.
 
 ## Encontrarlo
+
+- **Cartógrafo** de nivel 2: algunos venden el mapa de un pueblo por 8 esmeraldas y una brújula.
+- **Vendedor errante**: a veces lo trae, por 10 esmeraldas.
+
+Funciona como los mapas de explorador de vanilla: marca un pueblo que aún no esté en otro mapa. Si no hay ninguno cerca, no lo ofrecen. El tendero de `comerciocriollo` vende otro, en pesos.
+
+Con comandos:
 
 ```
 /locate structure pueblocriollo:pueblo
